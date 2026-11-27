@@ -5,10 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#080808" />
   <title>Privacy Checkup | Security Hub</title>
-  
-  <!-- PHYSICS ENGINE FOR BRIDGE GAME -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
-
   <style>
     :root {
       --bg: #080808;
@@ -22,61 +18,45 @@
       --accent-glow: rgba(16, 185, 129, 0.15);
       --danger: #ef4444;
       --danger-bg: rgba(239, 68, 68, 0.15);
+      --info: #3b82f6;
+      --warning: #f59e0b;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-color: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
 
-    body {
-      background-color: var(--bg);
-      background-image: radial-gradient(circle at top right, rgba(255,255,255,0.03), transparent 400px);
-      color: var(--text);
-      font-family: var(--sans);
-      line-height: 1.6;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* HEADER & NAVIGATION */
-    header {
-      position: sticky; top: 0; z-index: 50; background: rgba(8, 8, 8, 0.85);
-      backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
-    }
-    .header-inner { max-width: 1000px; margin: 0 auto; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; }
-    .brand-badge { width: 32px; height: 32px; border-radius: 8px; background: #fff; color: #000; display: grid; place-items: center; font-weight: 800; }
-    .brand-title { font-weight: 700; font-size: 1rem; }
-    .header-actions { display: flex; gap: 0.75rem; }
+    /* HEADER */
+    header { position: sticky; top: 0; z-index: 50; background: rgba(8, 8, 8, 0.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    .header-inner { max-width: 1080px; margin: 0 auto; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; color: var(--text); text-decoration: none; }
+    .brand-badge { width: 32px; height: 32px; border-radius: 8px; background: #fff; color: #000; display: grid; place-items: center; font-weight: 900; font-size: 0.9rem; }
+    .brand-title { font-weight: 700; font-size: 1.05rem; }
     
-    .pill-btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.85rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .header-actions { display: flex; gap: 0.75rem; }
+    .pill-btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
     .pill-btn:hover { border-color: var(--border-hover); background: var(--surface-hover); }
     .btn-support { color: #f43f5e; border-color: rgba(244, 63, 94, 0.3); }
-    
-    .back-nav { display: none; align-items: center; gap: 0.5rem; padding: 1rem 1.5rem; max-width: 1000px; margin: 0 auto; cursor: pointer; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; }
+
+    .back-nav { display: none; align-items: center; gap: 0.5rem; padding: 1rem 1.5rem; max-width: 1080px; margin: 0 auto; cursor: pointer; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; }
     .back-nav:hover { color: var(--text); }
 
-    main { flex: 1; max-width: 1000px; margin: 0 auto; padding: 1rem 1.5rem 4rem; width: 100%; }
+    main { flex: 1; max-width: 1080px; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; width: 100%; }
 
     /* VIEW MANAGER */
     .view-section { display: none; animation: fadeIn 0.3s ease; }
     .view-section.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
     /* HUB DASHBOARD */
-    .hub-header { text-align: center; margin: 3rem 0 4rem; }
-    .hub-header h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.75rem; }
-    .hub-header p { color: var(--text-muted); font-size: 1.05rem; max-width: 500px; margin: 0 auto; }
-    .hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
-    .hub-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem 1.5rem; text-align: center; cursor: pointer; transition: 0.3s; position: relative; }
-    .hub-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.4); }
-    .hub-icon { width: 48px; height: 48px; background: rgba(255,255,255,0.05); border-radius: 12px; display: grid; place-items: center; margin: 0 auto 1.25rem; border: 1px solid var(--border); transition: 0.3s; }
-    .hub-card:hover .hub-icon { background: var(--accent-glow); border-color: rgba(16,185,129,0.4); color: var(--accent); }
-    .hub-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 2.5rem; }
+    .hub-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; gap: 0.75rem; }
+    .hub-card:hover { border-color: var(--border-hover); transform: translateY(-3px); background: var(--surface-hover); }
+    .hub-card h3 { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
     .hub-card p { font-size: 0.85rem; color: var(--text-muted); }
 
-    /* UI COMPONENTS */
+    /* REUSABLE UI */
     .tool-header { margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; }
     .tool-header h2 { font-size: 1.75rem; font-weight: 800; margin-bottom: 0.5rem; }
     .tool-header p { color: var(--text-muted); }
@@ -88,39 +68,48 @@
     .btn-primary:hover { background: #e4e4e7; }
     .btn-accent { background: var(--accent); color: #000; border-color: var(--accent); }
 
-    /* ACCORDIONS (BUG FIXED) */
-    .accordion { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; background: var(--surface); overflow: hidden; transition: border-color 0.2s; }
+    .badge { font-family: var(--mono); font-size: 0.7rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 4px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .bg-secure { background: var(--accent-glow); color: var(--accent); border: 1px solid rgba(16,185,129,0.3); }
+    .bg-warn { background: rgba(245,158,11,0.15); color: var(--warning); border: 1px solid rgba(245,158,11,0.3); }
+
+    /* LINK INSPECTOR & HOMEPAGE CHECKS */
+    .input-group { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .input-box { flex: 1; min-width: 200px; background: #000; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; color: var(--text); font-family: var(--mono); font-size: 0.9rem; }
+    .input-box:focus { outline: none; border-color: var(--accent); }
+    .check-row { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+    .check-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    /* ACCORDIONS (FIXED) */
+    .accordion { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; background: var(--surface); transition: 0.2s; }
+    .acc-header { padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 600; user-select: none; }
+    .acc-content { display: none; padding: 0 1.25rem 1.25rem; color: var(--text-muted); font-size: 0.95rem; border-top: 1px solid var(--border); }
+    .accordion.open .acc-content { display: block; }
     .accordion.open { border-color: var(--border-hover); background: #161619; }
-    .acc-header { padding: 1.25rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 600; }
-    .acc-header-left { display: flex; align-items: center; gap: 1rem; }
-    
-    /* FIX: Added proper max-height targeting for the open state */
-    .acc-content { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
-    .accordion.open .acc-content { max-height: 800px; }
-    
-    .acc-inner { padding: 0 1.25rem 1.25rem 1.25rem; color: var(--text-muted); font-size: 0.95rem; }
-    .acc-inner strong { color: var(--text); }
 
     /* BRIDGE GAME UI */
-    .bridge-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; background: var(--surface); padding: 1rem; border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap; gap: 1rem;}
+    .bridge-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; background: #161619; padding: 1rem 1.5rem; border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap; gap: 1rem;}
     .stat-box { display: flex; flex-direction: column; }
-    .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;}
-    .stat-val { font-family: var(--mono); font-size: 1.25rem; font-weight: 700; color: var(--text); }
+    .stat-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;}
+    .stat-val { font-family: var(--mono); font-size: 1.2rem; font-weight: 800; color: var(--text); }
     
-    .canvas-container { position: relative; width: 100%; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #0b0c10; }
-    #bridgeCanvas { display: block; width: 100%; height: 460px; cursor: crosshair; }
+    .canvas-container { position: relative; width: 100%; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #0f172a; }
+    #bridgeCanvas { display: block; width: 100%; height: 460px; cursor: crosshair; touch-action: none; }
     
-    .material-picker { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
-    .mat-btn { flex: 1; padding: 0.85rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; transition: 0.2s; }
+    .material-picker { display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; }
+    .mat-btn { flex: 1; min-width: 120px; padding: 0.85rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; transition: 0.2s; }
     .mat-btn.active { border-color: var(--accent); background: var(--accent-glow); }
-    .mat-btn span.name { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.25rem;}
+    .mat-btn span.name { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.2rem;}
     .mat-btn span.cost { font-family: var(--mono); font-size: 0.75rem; color: var(--text-muted); }
 
     /* MODALS */
-    dialog { margin: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; color: var(--text); max-width: 400px; width: 90%; }
+    dialog { margin: auto; background: #fff; border: none; border-radius: 16px; padding: 2rem; color: #111; max-width: 420px; width: 90%; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
     dialog::backdrop { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(6px); }
-    .donate-btn { display: block; width: 100%; padding: 0.85rem; border-radius: 999px; font-weight: 700; text-align: center; text-decoration: none; margin-bottom: 0.75rem; color: #111; border: 1px solid #d1d5db; background: #fff;}
-    .btn-paypal { background: #ffc439; color: #003087; border:none;}
+    .close-btn { position: absolute; top: 1rem; right: 1.5rem; background: none; border: none; font-size: 1.5rem; color: #6b7280; cursor: pointer; }
+    .donate-btn { display: block; width: 100%; padding: 0.85rem; border-radius: 999px; font-weight: 700; text-align: center; text-decoration: none; margin-bottom: 0.75rem; border: 1px solid #d1d5db; color: #111; transition: 0.2s; }
+    .btn-paypal { background: #ffc439; color: #003087; border: none; }
+    .btn-paypal:hover { background: #f5b727; }
+    .btn-venmo { background: #008cff; color: #fff; border: none; }
+    .btn-venmo:hover { background: #0077d9; }
   </style>
 </head>
 <body>
@@ -132,7 +121,7 @@
         <span class="brand-title">Privacy Checkup</span>
       </div>
       <div class="header-actions">
-        <button class="pill-btn btn-support" onclick="document.getElementById('supportModal').showModal()">Support</button>
+        <button class="pill-btn btn-support" onclick="document.getElementById('supportModal').showModal()">♥ Support</button>
       </div>
     </div>
   </header>
@@ -140,38 +129,66 @@
   <div class="back-nav" id="backNav" onclick="navigate('hub')">← Back to Hub</div>
 
   <main>
-    <!-- HUB DASHBOARD -->
+    <!-- HUB DASHBOARD (Features Restored) -->
     <section class="view-section active" id="view-hub">
-      <div class="hub-header">
-        <h1>Security Checkpoint</h1>
-        <p>Your local toolkit for testing links and building safe habits.</p>
+      <div class="tool-header" style="border:none; padding:0; margin-bottom:1rem;">
+        <h2>Security Checkpoint</h2>
+        <p>A fast, local evaluation of your device and links. Zero data leaves your browser.</p>
       </div>
+
+      <div class="card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">Live Device Posture</h3>
+        <div id="deviceChecksList"></div>
+      </div>
+
+      <h3 style="font-size: 1.25rem;">Interactive Toolkit</h3>
       <div class="hub-grid">
+        <div class="hub-card" onclick="navigate('inspector')">
+          <h3>🔗 Link Inspector</h3>
+          <p>Expose hidden subdomains and homograph tricks before clicking suspicious texts.</p>
+        </div>
         <div class="hub-card" onclick="navigate('bridge')">
-          <div class="hub-icon">🌉</div>
-          <h3>Packet Bridge</h3>
-          <p>Physics simulator: route a heavy payload over unencrypted hazards.</p>
+          <h3>🌉 Packet Bridge</h3>
+          <p>Design a structural bridge to route a heavy vehicle payload over network hazards.</p>
+        </div>
+        <div class="hub-card" onclick="navigate('fake')">
+          <h3>🎯 Spot the Fake</h3>
+          <p>Train your eye to spot subtle URL spoofs and scareware popups.</p>
         </div>
         <div class="hub-card" onclick="navigate('locks')">
-          <div class="hub-icon">🔒</div>
-          <h3>Account Locks</h3>
-          <p>Generate secure passphrases and learn how modern 2FA works.</p>
+          <h3>🔒 Account Locks</h3>
+          <p>Generate secure passphrases locally and learn to lock down primary accounts.</p>
         </div>
+      </div>
+    </section>
+
+    <!-- LINK INSPECTOR -->
+    <section class="view-section" id="view-inspector">
+      <div class="tool-header">
+        <h2>Link Inspector</h2>
+        <p>Paste any URL before clicking it to reveal its true destination.</p>
+      </div>
+      <div class="card">
+        <div class="input-group">
+          <input type="text" class="input-box" id="urlInput" placeholder="https://paypaI-security-update.com/login" />
+          <button class="btn btn-primary" onclick="inspectUrl()">Inspect Link</button>
+        </div>
+        <div id="inspectResult" style="display:none; margin-top:1.5rem; padding:1.25rem; background:#000; border:1px solid var(--border); border-radius:8px;"></div>
       </div>
     </section>
 
     <!-- BRIDGE GAME -->
     <section class="view-section" id="view-bridge">
       <div class="tool-header">
-        <h2>Packet Bridge Simulator</h2>
-        <p>Design a structural truss capable of supporting heavy traffic. Watch for collapsing beams!</p>
+        <h2>Packet Bridge — Web Traffic Defense</h2>
+        <p>Build a secure path over the unencrypted tracker pit. Watch the beam colors—red means it's snapping!</p>
       </div>
       <div class="bridge-toolbar">
-        <div class="stat-box"><span class="stat-label">Map</span><span class="stat-val" id="bridgeLevelName">The Gap</span></div>
-        <div class="stat-box"><span class="stat-label">Budget</span><span class="stat-val" id="bridgeBudget" style="color:var(--accent);">$450</span></div>
-        <div class="stat-box"><span class="stat-label">Status</span><span class="stat-val" id="bridgeStatus">BUILD MODE</span></div>
+        <div class="stat-box"><span class="stat-label">Map / Level</span><span class="stat-val" id="b_map">The Gap</span></div>
+        <div class="stat-box"><span class="stat-label">Budget</span><span class="stat-val" id="b_budget" style="color:var(--accent);">$400</span></div>
+        <div class="stat-box"><span class="stat-label">Status</span><span class="stat-val" id="b_status">BUILD MODE</span></div>
         <div style="display:flex; gap: 0.5rem; margin-left: auto;">
-          <button class="btn" onclick="BridgeGame.clear()">Clear</button>
+          <button class="btn" onclick="BridgeGame.initMap()">Reset</button>
           <button class="btn" onclick="BridgeGame.nextMap()">Next Map</button>
         </div>
       </div>
@@ -179,16 +196,35 @@
         <canvas id="bridgeCanvas" width="950" height="460"></canvas>
       </div>
       <div class="material-picker">
-        <button class="mat-btn active" id="mat-road" onclick="BridgeGame.setMaterial('road')">
-          <span class="name">Asphalt Road</span><span class="cost">$20/m • Car Drives on This</span>
+        <button class="mat-btn active" id="mat-road" onclick="BridgeGame.setMat('road')">
+          <span class="name">Asphalt Road</span><span class="cost">$20/m • Medium Weight</span>
         </button>
-        <button class="mat-btn" id="mat-wood" onclick="BridgeGame.setMaterial('wood')">
+        <button class="mat-btn" id="mat-wood" onclick="BridgeGame.setMat('wood')">
           <span class="name">Wood Truss</span><span class="cost">$10/m • Weak & Light</span>
         </button>
-        <button class="mat-btn" id="mat-steel" onclick="BridgeGame.setMaterial('steel')">
+        <button class="mat-btn" id="mat-steel" onclick="BridgeGame.setMat('steel')">
           <span class="name">Steel Girder</span><span class="cost">$35/m • Strong & Heavy</span>
         </button>
-        <button class="btn btn-accent" style="margin-left:auto;" id="simBtn" onclick="BridgeGame.toggleSim()">▶ Launch Payload</button>
+        <button class="btn btn-accent" style="margin-left:auto; min-width:160px;" id="b_simBtn" onclick="BridgeGame.toggleSim()">▶ Launch</button>
+      </div>
+    </section>
+
+    <!-- SPOT THE FAKE -->
+    <section class="view-section" id="view-fake">
+      <div class="tool-header">
+        <h2>Spot the Fake</h2>
+        <p>Review the scenario. Is it a real alert, or a phishing scam?</p>
+      </div>
+      <div class="card" style="text-align: center; padding: 3rem 1.5rem;">
+        <span class="badge bg-secure" id="f_round" style="margin-bottom: 1rem; display: inline-block;">SCENARIO 1</span>
+        <h3 id="f_msg" style="font-size: 1.25rem; font-weight: 500; margin-bottom: 1.5rem; max-width: 600px; margin-inline: auto;">...</h3>
+        <div id="f_url" style="font-family: var(--mono); font-size: 1.1rem; background: #000; border: 1px solid var(--border); display: inline-block; padding: 0.75rem 1.5rem; border-radius: 8px; margin-bottom: 2rem; word-break: break-all;">...</div>
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="guessFake(true)" style="min-width: 140px;">Legitimate</button>
+          <button class="btn" onclick="guessFake(false)" style="border-color: var(--danger); color: #fca5a5; min-width: 140px;">Scam / Fake</button>
+        </div>
+        <div id="f_result" style="display:none; margin-top: 2rem; padding: 1rem; border-radius: 8px; font-weight: 600;"></div>
+        <button class="btn" id="f_next" style="display:none; margin: 1rem auto 0;" onclick="nextFake()">Next Scenario →</button>
       </div>
     </section>
 
@@ -196,56 +232,422 @@
     <section class="view-section" id="view-locks">
       <div class="tool-header">
         <h2>Passphrases & Account Hygiene</h2>
-        <p>Generate strong passphrases locally.</p>
+        <p>Ditch complex symbols and learn how modern security actually works.</p>
       </div>
-      <div class="card" style="text-align: center;">
-        <div id="passphraseOut" style="font-family: var(--mono); font-size: 1.5rem; font-weight: 800; color: var(--accent); margin: 1.5rem 0;">Loading...</div>
-        <button class="btn btn-primary" onclick="genPassphrase()">Generate New</button>
+      <div class="card" style="text-align: center; padding: 2.5rem 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem;">Local Passphrase Generator</h3>
+        <p class="muted" style="margin-bottom: 1.5rem;">Combines 3 random words plus a number. Never saved.</p>
+        <div id="passphraseOut" style="font-family: var(--mono); font-size: 1.75rem; font-weight: 800; color: var(--accent); background: #000; border: 1px solid var(--accent-glow); padding: 1rem 2rem; border-radius: 12px; margin-bottom: 1.5rem; display:inline-block;">Loading...</div>
+        <br><button class="btn btn-primary" onclick="genPassphrase()">Generate New</button>
       </div>
+
       <h3 style="margin: 2.5rem 0 1.25rem;">Core Security Principles</h3>
-      <div id="accordionContainer"></div>
+      <div id="accContainer"></div>
     </section>
   </main>
 
   <dialog id="supportModal">
-    <div style="text-align: center;">
-      <h2 style="font-size:1.25rem; font-weight:700; margin-bottom:1.5rem;">Donate to Matt | CS Tech Solutions</h2>
-      <a href="https://www.paypal.com/donate/?hosted_button_id=E5ZY9CWMAV9Z6" target="_blank" class="donate-btn btn-paypal">PayPal Donate</a>
-      <button onclick="this.closest('dialog').close()" class="btn" style="width:100%; margin-top:1rem;">Close</button>
+    <div style="position: relative;">
+      <div style="display:flex; gap:6px; position:absolute; top:0; left:0;">
+        <span style="width:8px; height:8px; border-radius:50%; background:#d1d5db;"></span>
+        <span style="width:8px; height:8px; border-radius:50%; background:#d1d5db;"></span>
+        <span style="width:8px; height:8px; border-radius:50%; background:#d1d5db;"></span>
+      </div>
+      <button class="close-btn" onclick="this.closest('dialog').close()">×</button>
+      
+      <div style="text-align: center; margin-top: 2rem;">
+        <h3 style="font-size:0.85rem; color:#6b7280; font-weight:500; margin-bottom:0.25rem;">Donate to</h3>
+        <h2 style="font-size:1.25rem; font-weight:700; margin-bottom:0.75rem; color:#111;">Matt | CS Tech Solutions</h2>
+        <p style="font-size:0.85rem; color:#4b5563; margin-bottom:1.5rem;">Empower progress by supporting our online community tool development.</p>
+        
+        <a href="https://www.paypal.com/donate/?hosted_button_id=E5ZY9CWMAV9Z6" target="_blank" class="donate-btn btn-paypal"><em>PayPal</em> Donate</a>
+        <a href="https://www.paypal.com/donate/?hosted_button_id=E5ZY9CWMAV9Z6" target="_blank" class="donate-btn btn-venmo"><em>venmo</em> Donate</a>
+        <a href="https://www.paypal.com/donate/?hosted_button_id=E5ZY9CWMAV9Z6" target="_blank" class="donate-btn">Donate with Debit or Credit Card</a>
+      </div>
     </div>
   </dialog>
 
-  <script src="bridge-game.js"></script>
   <script>
+    // ROUTING
     function navigate(id) {
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       document.getElementById('view-' + id).classList.add('active');
       document.getElementById('backNav').style.display = id === 'hub' ? 'none' : 'flex';
       window.scrollTo(0,0);
+      if(id === 'bridge') BridgeGame.resize(); // Ensure canvas wakes up properly
     }
 
-    // ACCORDION DATA (Fixed click handler)
-    const accData = [
-      { title: "Why 3-Word Passphrases Beat Complex Passwords", content: "Computers crack passwords by guessing characters sequentially. A short password like <code>P@ssw0rd!</code> can be brute-forced rapidly, but a long phrase like <code>Coffee-Mountain-Speaker42</code> has too much length (entropy) to crack." },
-      { title: "Turn on Passkeys", content: "Passkeys replace typed passwords entirely. Instead of typing, you use your phone's Face ID, fingerprint, or PIN. Because there's no password to type, scammers cannot trick you into entering it on a fake website." },
-      { title: "Protect Your Email Hub", content: "Your primary email is the master key to your digital life. If a hacker accesses it, they can click 'Forgot Password' on your bank and social media. Secure your email with an Authenticator app (2FA)." }
-    ];
-    document.getElementById('accordionContainer').innerHTML = accData.map((a,i) => `
-      <div class="accordion" id="acc-${i}">
-        <div class="acc-header" onclick="document.getElementById('acc-${i}').classList.toggle('open')">
-          <span>${a.title}</span> <span>▼</span>
-        </div>
-        <div class="acc-content"><div class="acc-inner">${a.content}</div></div>
-      </div>
-    `).join('');
+    // HUB: LIVE DEVICE POSTURE
+    async function checkDevice() {
+      const isHttps = location.protocol === 'https:' || location.hostname === 'localhost' || location.protocol === 'file:';
+      const isInApp = /BytedanceWebview|TikTok|Instagram|FBAN/i.test(navigator.userAgent);
+      
+      let perms = [];
+      if(navigator.permissions && navigator.permissions.query) {
+        for(let p of ['geolocation','camera','microphone']) {
+          try { if((await navigator.permissions.query({name:p})).state === 'granted') perms.push(p); } catch(e){}
+        }
+      }
 
-    // PASSPHRASE
+      document.getElementById('deviceChecksList').innerHTML = `
+        <div class="check-row">
+          <div>
+            <strong>Connection Encryption</strong><br>
+            <span style="font-size:0.85rem; color:var(--text-muted);">${isHttps ? 'Traffic is encrypted via HTTPS.' : 'Unencrypted connection (HTTP).'}</span>
+          </div>
+          <span class="badge ${isHttps ? 'bg-secure' : 'bg-warn'}">${isHttps ? 'SECURE' : 'ATTENTION'}</span>
+        </div>
+        <div class="check-row">
+          <div>
+            <strong>Browser Environment</strong><br>
+            <span style="font-size:0.85rem; color:var(--text-muted);">${isInApp ? 'Running inside a social app webview. Open in a standard browser.' : 'Standard browser sandbox active.'}</span>
+          </div>
+          <span class="badge ${isInApp ? 'bg-warn' : 'bg-secure'}">${isInApp ? 'IN-APP' : 'STANDALONE'}</span>
+        </div>
+        <div class="check-row">
+          <div>
+            <strong>Active Sensor Permissions</strong><br>
+            <span style="font-size:0.85rem; color:var(--text-muted);">${perms.length ? 'Currently allowed: ' + perms.join(', ') : 'Camera, Mic, and Location require explicit approval.'}</span>
+          </div>
+          <span class="badge ${perms.length ? 'bg-warn' : 'bg-secure'}">${perms.length ? 'GRANTED' : 'LOCKED'}</span>
+        </div>
+      `;
+    }
+    checkDevice();
+
+    // LINK INSPECTOR
+    function inspectUrl() {
+      const raw = document.getElementById('urlInput').value.trim();
+      const out = document.getElementById('inspectResult');
+      if(!raw) return;
+      
+      let url = raw.startsWith('http') ? raw : 'http://' + raw;
+      try {
+        const parsed = new URL(url);
+        const host = parsed.hostname.toLowerCase();
+        const parts = host.split('.');
+        const root = parts.length > 1 ? parts.slice(-2).join('.') : host;
+        
+        let warns = [];
+        if(parsed.protocol !== 'https:') warns.push("Unencrypted HTTP connection.");
+        if(parts.length > 3) warns.push(`Deep subdomain trick. True owner is "${root}".`);
+        if(/(login|secure|bank|update)/.test(host) && !['paypal.com','google.com','apple.com'].includes(root)) warns.push(`Trust-words used, but real site is "${root}".`);
+        
+        out.style.display = 'block';
+        out.innerHTML = `
+          <div style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+            <span style="color:var(--text-muted);">True Destination Domain:</span>
+            <span class="badge ${warns.length ? 'bg-warn' : 'bg-secure'}">${warns.length ? 'ATTENTION' : 'SECURE FORMAT'}</span>
+          </div>
+          <div style="font-size:1.5rem; font-family:var(--mono); color:#fff; margin-bottom:1rem;">${root}</div>
+          ${warns.length ? `<ul style="color:var(--warning); padding-left:1.5rem;">${warns.map(w=>`<li>${w}</li>`).join('')}</ul>` : `<p style="color:var(--accent);">No structural URL tricks detected.</p>`}
+        `;
+      } catch(e) {
+        out.style.display = 'block';
+        out.innerHTML = `<span class="badge bg-danger" style="background:var(--danger-bg); color:var(--danger);">INVALID</span> <span style="margin-left:1rem;">Not a readable web address.</span>`;
+      }
+    }
+
+    // SPOT THE FAKE
+    const fakes = [
+      { msg: "USPS: Package could not be delivered due to incomplete address. Confirm details:", url: "https://usps.com-delivery-help.info/track", real: false, expl: "The true domain ends right before the slash: '.info', not usps.com." },
+      { msg: "Google: A new Windows device signed in to your Account. Review activity:", url: "https://myaccount.google.com/notifications", real: true, expl: "'myaccount' is an official subdomain of 'google.com'." },
+      { msg: "Netflix: Payment declined. Update your card today to avoid suspension:", url: "https://netfIix-billing-update.com/login", real: false, expl: "Lookalike characters (capital I instead of l) and a hyphenated domain." }
+    ];
+    let fIdx = 0;
+    function renderFake() {
+      document.getElementById('f_round').innerText = `SCENARIO ${fIdx+1}`;
+      document.getElementById('f_msg').innerText = fakes[fIdx].msg;
+      document.getElementById('f_url').innerText = fakes[fIdx].url;
+      document.getElementById('f_result').style.display = 'none';
+      document.getElementById('f_next').style.display = 'none';
+    }
+    function guessFake(isReal) {
+      const s = fakes[fIdx];
+      const correct = isReal === s.real;
+      const res = document.getElementById('f_result');
+      res.style.display = 'block';
+      res.style.background = correct ? 'var(--accent-glow)' : 'var(--danger-bg)';
+      res.style.color = correct ? 'var(--accent)' : '#fca5a5';
+      res.innerHTML = `<strong>${correct ? 'Correct!' : 'Careful!'}</strong> ${s.expl}`;
+      document.getElementById('f_next').style.display = 'block';
+    }
+    function nextFake() { fIdx = (fIdx + 1) % fakes.length; renderFake(); }
+    renderFake();
+
+    // PASSPHRASES
     const words = ["Anchor", "Bicycle", "Cactus", "Canyon", "Comet", "Dolphin", "Ember", "Falcon", "Glacier", "Harbor", "Lantern", "Magnet"];
     function genPassphrase() {
       const arr = new Uint32Array(4); crypto.getRandomValues(arr);
       document.getElementById('passphraseOut').innerText = `${words[arr[0]%words.length]}-${words[arr[1]%words.length]}-${words[arr[2]%words.length]}${(arr[3]%89)+10}`;
     }
     genPassphrase();
+
+    // ACCORDIONS (Guaranteed Open/Close Logic)
+    const accData = [
+      { title: "Why 3-Word Passphrases Beat Complex Passwords", content: "Computers crack passwords by guessing characters sequentially. A short password like <code>P@ssw0rd!</code> can be brute-forced rapidly, but a long phrase like <code>Coffee-Mountain-Speaker42</code> has too much length (entropy) to crack, while remaining easy for a human to memorize." },
+      { title: "Turn on Passkeys", content: "Passkeys replace typed passwords entirely. Instead of typing, you use your phone's Face ID, fingerprint, or PIN. Because there's no password to type, scammers cannot trick you into entering it on a fake website. Enable them wherever offered (Google, Apple, Amazon)." },
+      { title: "Protect Your Email Hub", content: "Your primary email is the master key to your digital life. If a hacker accesses it, they can click 'Forgot Password' on your bank, social media, and shopping accounts. Secure your email with your strongest unique passphrase and an Authenticator app (2FA)." }
+    ];
+    
+    document.getElementById('accContainer').innerHTML = accData.map((a,i) => `
+      <div class="accordion" id="acc-${i}">
+        <div class="acc-header" onclick="document.getElementById('acc-${i}').classList.toggle('open')">
+          <span>${a.title}</span> <span>▼</span>
+        </div>
+        <div class="acc-content"><br>${a.content}</div>
+      </div>
+    `).join('');
+
+    // ==========================================
+    // BRIDGE GAME - CUSTOM ROBUST VERLET PHYSICS
+    // ==========================================
+    const BridgeGame = (function() {
+      const cvs = document.getElementById('bridgeCanvas');
+      const ctx = cvs.getContext('2d');
+      
+      let mode = 'BUILD', bgt = 0, currentMap = 0;
+      let nodes = [], beams = [], car = null;
+      let dragStart = null, mouse = {x:0, y:0};
+      let selectedMat = 'road';
+      
+      const MATS = {
+        road:  { cost: 20, breakForce: 5.0, color: '#94a3b8', width: 8 },
+        wood:  { cost: 10, breakForce: 1.8, color: '#b45309', width: 4 },
+        steel: { cost: 35, breakForce: 8.5, color: '#475569', width: 6 }
+      };
+
+      const MAPS = [
+        { name: "The Gap", budget: 600, anchors: [{x:200,y:250},{x:750,y:250},{x:200,y:330},{x:750,y:330}] },
+        { name: "Wide River", budget: 1100, anchors: [{x:150,y:200},{x:800,y:200},{x:150,y:280},{x:800,y:280},{x:475,y:400}] }
+      ];
+
+      function resize() {
+        const r = cvs.parentElement.getBoundingClientRect();
+        if(r.width > 0) { cvs.width = r.width; cvs.height = 460; }
+      }
+      window.addEventListener('resize', resize);
+
+      function initMap() {
+        mode = 'BUILD';
+        bgt = MAPS[currentMap].budget;
+        nodes = MAPS[currentMap].anchors.map(a => ({ x:a.x, y:a.y, ox:a.x, oy:a.y, fixed:true, mass:0 }));
+        beams = []; car = null; dragStart = null;
+        updateUI();
+      }
+
+      function updateUI() {
+        document.getElementById('b_map').innerText = MAPS[currentMap].name;
+        document.getElementById('b_budget').innerText = `$${Math.max(0, bgt)}`;
+        document.getElementById('b_status').innerText = mode === 'BUILD' ? "BUILD MODE" : "SIMULATING...";
+        document.getElementById('b_status').style.color = mode === 'BUILD' ? "var(--text)" : "var(--accent)";
+        document.getElementById('b_simBtn').innerText = mode === 'BUILD' ? "▶ Launch" : "■ Stop & Edit";
+        document.querySelectorAll('.mat-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('mat-'+selectedMat).classList.add('active');
+      }
+
+      // Input Handling
+      cvs.onpointerdown = e => {
+        if(mode !== 'BUILD') return;
+        const r = cvs.getBoundingClientRect();
+        const x = (e.clientX - r.left)*(cvs.width/r.width), y = (e.clientY - r.top)*(cvs.height/r.height);
+        mouse = {x, y};
+        dragStart = nodes.find(n => Math.hypot(n.x-x, n.y-y) < 20);
+      };
+      
+      cvs.onpointermove = e => {
+        const r = cvs.getBoundingClientRect();
+        mouse = {x: (e.clientX - r.left)*(cvs.width/r.width), y: (e.clientY - r.top)*(cvs.height/r.height)};
+      };
+      
+      cvs.onpointerup = e => {
+        if(mode !== 'BUILD' || !dragStart) return;
+        let dist = Math.hypot(mouse.x - dragStart.x, mouse.y - dragStart.y);
+        if(dist > 20) {
+          let end = nodes.find(n => Math.hypot(n.x-mouse.x, n.y-mouse.y) < 20);
+          let isNew = false;
+          if(!end) {
+            let clamped = Math.min(dist, 130); // Max beam length
+            let ang = Math.atan2(mouse.y - dragStart.y, mouse.x - dragStart.x);
+            end = { x: dragStart.x + Math.cos(ang)*clamped, y: dragStart.y + Math.sin(ang)*clamped, fixed: false, mass: 1.0 };
+            end.ox = end.x; end.oy = end.y;
+            isNew = true;
+          }
+          
+          let len = Math.hypot(end.x - dragStart.x, end.y - dragStart.y);
+          let cost = Math.round((len/20) * (MATS[selectedMat].cost/10));
+          
+          if(bgt >= cost && dragStart !== end) {
+            let exists = beams.some(b => (b.n1===dragStart && b.n2===end) || (b.n1===end && b.n2===dragStart));
+            if(!exists) {
+              if(isNew) nodes.push(end);
+              beams.push({ n1: dragStart, n2: end, type: selectedMat, len: len, broken: false });
+              bgt -= cost; updateUI();
+            }
+          }
+        }
+        dragStart = null;
+      };
+
+      // Physics Loop
+      function stepPhysics() {
+        if(mode !== 'SIM') return;
+        
+        // 1. Verlet Integration (Gravity & Inertia)
+        nodes.forEach(n => {
+          if(n.fixed) return;
+          let vx = (n.x - n.ox) * 0.99;
+          let vy = (n.y - n.oy) * 0.99;
+          n.ox = n.x; n.oy = n.y;
+          n.x += vx; n.y += vy + 0.2; // Gravity
+        });
+
+        // 2. Car Rail-Driver Logic
+        if(car && car.active) {
+          let b = car.beam;
+          if(b.broken) { car.active = false; car.fail = true; } 
+          else {
+            car.progress += 2.5 / b.len; // Speed
+            let to = (car.from === b.n1) ? b.n2 : b.n1;
+            
+            if(car.progress >= 1.0) {
+              // Find next road beam
+              let next = beams.find(nb => !nb.broken && nb.type === 'road' && nb !== b && (nb.n1 === to || nb.n2 === to) && (nb.n1.x > to.x || nb.n2.x > to.x));
+              if(next) { car.beam = next; car.from = to; car.progress = 0; } 
+              else if (to.fixed && to.x > 600) { car.active = false; document.getElementById('b_status').innerText = "DELIVERED!"; document.getElementById('b_status').style.color = "var(--accent)"; }
+              else { car.active = false; car.fail = true; }
+            } else {
+              car.x = car.from.x + (to.x - car.from.x) * car.progress;
+              car.y = car.from.y + (to.y - car.from.y) * car.progress - 12;
+              
+              // Apply Heavy Weight to bridge nodes
+              let weight = 8.0;
+              if(!car.from.fixed) car.from.y += (1 - car.progress) * weight;
+              if(!to.fixed) to.y += car.progress * weight;
+            }
+          }
+        }
+        if(car && car.fail) { car.y += 5; if(car.y > 600) document.getElementById('b_status').innerText = "FAILED"; document.getElementById('b_status').style.color = "var(--danger)"; }
+
+        // 3. Resolve Constraints (Stiffness & Breaking)
+        for(let i=0; i<15; i++) { // Iterations for rigidity
+          beams.forEach(b => {
+            if(b.broken) return;
+            let dx = b.n2.x - b.n1.x, dy = b.n2.y - b.n1.y;
+            let dist = Math.hypot(dx, dy) || 0.01;
+            let diff = (dist - b.len) / dist;
+            
+            let force = Math.abs(diff * dist);
+            b.stressRatio = force / MATS[b.type].breakForce;
+            
+            if(b.stressRatio > 1.0) { b.broken = true; return; } // Snap!
+            
+            let ox = dx * diff * 0.5; let oy = dy * diff * 0.5;
+            if(!b.n1.fixed) { b.n1.x += ox; b.n1.y += oy; }
+            if(!b.n2.fixed) { b.n2.x -= ox; b.n2.y -= oy; }
+          });
+        }
+      }
+
+      // Drawing
+      function drawPolyMountains() {
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0, cvs.width, cvs.height);
+        // Fake low-poly mountains
+        const polys = [
+          {c:'#1e293b', pts:[[0,460],[100,200],[250,460]]},
+          {c:'#334155', pts:[[150,460],[300,150],[450,460]]},
+          {c:'#0f172a', pts:[[350,460],[550,250],[750,460]]},
+          {c:'#1e293b', pts:[[600,460],[800,120],[1000,460]]}
+        ];
+        polys.forEach(p => {
+          ctx.beginPath(); ctx.moveTo(p.pts[0][0], p.pts[0][1]);
+          ctx.lineTo(p.pts[1][0], p.pts[1][1]); ctx.lineTo(p.pts[2][0], p.pts[2][1]);
+          ctx.fillStyle = p.c; ctx.fill();
+        });
+        
+        // Hazard Water at bottom
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.1)';
+        ctx.fillRect(0, 380, cvs.width, 80);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.5)';
+        ctx.font = '12px monospace'; ctx.fillText("UNENCRYPTED TRACKER PIT", cvs.width/2 - 80, 420);
+      }
+
+      function draw() {
+        drawPolyMountains();
+
+        // Cliffs
+        const m = MAPS[currentMap];
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(0, m.anchors[0].y, m.anchors[0].x, cvs.height);
+        ctx.fillRect(m.anchors[1].x, m.anchors[1].y, cvs.width, cvs.height);
+
+        // Beams
+        beams.forEach(b => {
+          ctx.beginPath(); ctx.moveTo(b.n1.x, b.n1.y); ctx.lineTo(b.n2.x, b.n2.y);
+          if(b.broken) {
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = MATS[b.type].width;
+          } else {
+            // Color shifts towards red as stress increases
+            let r = Math.min(255, b.stressRatio * 255 * 2);
+            let g = Math.max(0, 255 - (b.stressRatio * 255));
+            ctx.strokeStyle = mode === 'SIM' && b.stressRatio > 0.2 ? `rgb(${r},${g},0)` : MATS[b.type].color;
+            ctx.lineWidth = MATS[b.type].width;
+          }
+          ctx.stroke();
+        });
+
+        // Drag Preview
+        if(dragStart && mode === 'BUILD') {
+          ctx.beginPath(); ctx.moveTo(dragStart.x, dragStart.y); ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.setLineDash([5,5]); ctx.lineWidth = MATS[selectedMat].width;
+          ctx.stroke(); ctx.setLineDash([]);
+        }
+
+        // Nodes
+        nodes.forEach(n => {
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.fixed ? 5 : 3.5, 0, Math.PI*2);
+          ctx.fillStyle = n.fixed ? '#fff' : '#fcd34d'; ctx.fill();
+        });
+
+        // Car
+        if(car) {
+          ctx.fillStyle = '#10b981'; // Green Truck Body
+          ctx.fillRect(car.x - 18, car.y - 12, 36, 16);
+          ctx.fillStyle = '#fff'; ctx.fillRect(car.x + 8, car.y - 8, 8, 6); // Window
+          ctx.fillStyle = '#111'; // Wheels
+          ctx.beginPath(); ctx.arc(car.x - 10, car.y + 4, 6, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.arc(car.x + 10, car.y + 4, 6, 0, Math.PI*2); ctx.fill();
+        }
+
+        stepPhysics();
+        requestAnimationFrame(draw);
+      }
+
+      setTimeout(() => { resize(); initMap(); draw(); }, 100); // init delay to ensure DOM paints
+
+      return {
+        resize: resize,
+        initMap: initMap,
+        setMat: m => { selectedMat = m; updateUI(); },
+        nextMap: () => { currentMap = (currentMap + 1) % MAPS.length; initMap(); },
+        toggleSim: () => {
+          if(mode === 'BUILD') {
+            mode = 'SIM'; updateUI();
+            nodes.forEach(n => { n.ox = n.x; n.oy = n.y; }); // Reset inertia
+            let startRoad = beams.find(b => b.type === 'road' && (b.n1.fixed || b.n2.fixed) && Math.min(b.n1.x, b.n2.x) < 300);
+            if(startRoad) {
+              let leftNode = startRoad.n1.x < startRoad.n2.x ? startRoad.n1 : startRoad.n2;
+              car = { active: true, fail: false, progress: 0, beam: startRoad, from: leftNode, x: leftNode.x, y: leftNode.y-12 };
+            } else {
+              document.getElementById('b_status').innerText = "NO ROAD CONNECTED!";
+              document.getElementById('b_status').style.color = "var(--warning)";
+            }
+          } else {
+            initMap(); // Stop & Edit
+          }
+        }
+      };
+    })();
   </script>
 </body>
 </html>
