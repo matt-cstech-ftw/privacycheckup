@@ -4,29 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#080808" />
-  <meta name="description" content="Free, local device security checkpoint, link inspector, phishing trainer, and packet bridge game." />
-  <title>Privacy Checkup</title>
-  <link rel="manifest" href="manifest.json" />
+  <meta name="description" content="Free, local device security checkpoint, link inspector, phishing trainer, and bridge simulator." />
+  <title>Privacy Checkup | Security Hub</title>
   <style>
     :root {
       --bg: #080808;
-      --surface: #0f0f10;
-      --surface-2: #151517;
-      --surface-3: #1e1e22;
-      --border: #222225;
-      --border-hover: #36363c;
+      --surface: #121214;
+      --surface-hover: #18181b;
+      --border: #27272a;
+      --border-hover: #3f3f46;
       --text: #f4f4f5;
-      --text-muted: #9ca3af;
-      --text-dim: #6b7280;
-      --secure: #10b981;
-      --secure-bg: rgba(16, 185, 129, 0.12);
-      --attention: #f59e0b;
-      --attention-bg: rgba(245, 158, 11, 0.12);
-      --info: #3b82f6;
-      --info-bg: rgba(59, 130, 246, 0.12);
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.15);
       --danger: #ef4444;
-      --danger-bg: rgba(239, 68, 68, 0.12);
-      --pink: #f43f5e;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --info: #3b82f6;
+      --info-bg: rgba(59, 130, 246, 0.15);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.15);
+      
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
     }
@@ -35,469 +34,155 @@
 
     body {
       background-color: var(--bg);
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-      background-size: 32px 32px;
+      background-image: radial-gradient(circle at top right, rgba(255,255,255,0.03), transparent 400px);
       color: var(--text);
       font-family: var(--sans);
-      line-height: 1.5;
+      line-height: 1.6;
       min-height: 100vh;
-      padding-bottom: 4rem;
+      display: flex;
+      flex-direction: column;
     }
 
-    /* Header */
+    /* HEADER & NAVIGATION */
     header {
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(8, 8, 8, 0.88);
+      z-index: 50;
+      background: rgba(8, 8, 8, 0.85);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
 
     .header-inner {
-      max-width: 960px;
+      max-width: 1000px;
       margin: 0 auto;
-      padding: 0.75rem 1.25rem;
+      padding: 1rem 1.5rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      text-decoration: none;
-      color: var(--text);
-    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text); cursor: pointer; }
+    .brand-badge { width: 32px; height: 32px; border-radius: 8px; background: #fff; color: #000; display: grid; place-items: center; font-weight: 800; font-size: 0.9rem; }
+    .brand-title { font-weight: 700; font-size: 1rem; letter-spacing: 0.02em; }
 
-    .brand-badge {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      background: #fff;
-      color: #080808;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 0.8rem;
-    }
-
-    .brand-title {
-      font-weight: 600;
-      font-size: 0.92rem;
-      letter-spacing: 0.02em;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
+    .header-actions { display: flex; align-items: center; gap: 0.75rem; }
     .pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.38rem 0.8rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.78rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.85rem;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.2s;
     }
+    .pill-btn:hover { border-color: var(--border-hover); background: var(--surface-hover); }
+    .pill-btn svg { width: 14px; height: 14px; fill: currentColor; }
+    .btn-support svg { fill: #f43f5e; }
 
-    .pill-btn:hover {
-      border-color: var(--border-hover);
-      background: var(--surface-2);
+    .back-nav {
+      display: none; align-items: center; gap: 0.5rem; padding: 1rem 1.5rem;
+      max-width: 1000px; margin: 0 auto; cursor: pointer; color: var(--text-muted);
+      font-weight: 600; font-size: 0.9rem; transition: color 0.2s;
     }
+    .back-nav:hover { color: var(--text); }
+    .back-nav svg { width: 18px; height: 18px; fill: currentColor; }
 
-    .pill-btn .heart { color: var(--pink); }
+    main { flex: 1; max-width: 1000px; margin: 0 auto; padding: 1rem 1.5rem 4rem; width: 100%; }
 
-    main {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 1.75rem 1.25rem 0;
+    /* VIEW MANAGER */
+    .view-section { display: none; animation: fadeIn 0.3s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* HUB DASHBOARD */
+    .hub-header { text-align: center; margin: 3rem 0 4rem; }
+    .hub-header h1 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.75rem; }
+    .hub-header p { color: var(--text-muted); font-size: 1.05rem; max-width: 500px; margin: 0 auto; }
+
+    .hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+    
+    .hub-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 2rem 1.5rem; text-align: center; cursor: pointer; transition: 0.3s;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
     }
-
-    /* Navigation Tabs */
-    .nav-tabs {
-      display: flex;
-      gap: 0.45rem;
-      overflow-x: auto;
-      padding-bottom: 0.25rem;
-      margin-bottom: 1.75rem;
-      border-bottom: 1px solid var(--border);
+    .hub-card::before {
+      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: radial-gradient(circle at 50% 0%, var(--accent-glow), transparent 60%);
+      opacity: 0; transition: opacity 0.3s;
     }
+    .hub-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.4); }
+    .hub-card:hover::before { opacity: 1; }
+    
+    .hub-icon { width: 48px; height: 48px; background: rgba(255,255,255,0.05); border-radius: 12px; display: grid; place-items: center; margin-bottom: 1.25rem; border: 1px solid var(--border); transition: 0.3s; }
+    .hub-card:hover .hub-icon { background: var(--accent-glow); border-color: rgba(16, 185, 129, 0.4); color: var(--accent); }
+    .hub-icon svg { width: 24px; height: 24px; fill: currentColor; }
+    
+    .hub-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .hub-card p { font-size: 0.85rem; color: var(--text-muted); }
 
-    .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      border-bottom: 2px solid transparent;
-      color: var(--text-muted);
-      padding: 0.6rem 0.95rem;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s;
-    }
+    /* TOOL UI COMPONENTS */
+    .tool-header { margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; }
+    .tool-header h2 { font-size: 1.75rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .tool-header p { color: var(--text-muted); }
 
-    .tab-btn:hover { color: var(--text); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .flex-row { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    
+    .input-box { flex: 1; min-width: 250px; background: #000; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; color: var(--text); font-family: var(--mono); font-size: 0.9rem; }
+    .input-box:focus { outline: none; border-color: var(--accent); }
+    
+    .btn { background: var(--surface-hover); border: 1px solid var(--border-hover); color: var(--text); padding: 0.75rem 1.25rem; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; }
+    .btn:hover { background: var(--border); }
+    .btn-primary { background: #fff; color: #000; border-color: #fff; }
+    .btn-primary:hover { background: #e4e4e7; }
+    .btn-accent { background: var(--accent); color: #000; border-color: var(--accent); }
+    
+    .badge { font-family: var(--mono); font-size: 0.7rem; font-weight: 800; padding: 0.25rem 0.6rem; border-radius: 4px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .bg-secure { background: var(--accent-glow); color: var(--accent); }
+    .bg-warn { background: var(--warning-bg); color: var(--warning); }
+    .bg-danger { background: var(--danger-bg); color: var(--danger); }
+    .bg-info { background: var(--info-bg); color: var(--info); }
 
-    .tab-btn.active {
-      color: #ffffff;
-      border-bottom-color: #ffffff;
-    }
+    /* ACCORDIONS (Replacing Checklist) */
+    .accordion { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; background: var(--surface); overflow: hidden; transition: border-color 0.2s; }
+    .accordion.open { border-color: var(--border-hover); background: #161619; }
+    .acc-header { padding: 1.25rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 600; gap: 1rem; }
+    .acc-header-left { display: flex; align-items: center; gap: 1rem; }
+    .acc-icon { width: 36px; height: 36px; border-radius: 8px; background: rgba(255,255,255,0.05); display: grid; place-items: center; flex-shrink: 0; }
+    .acc-icon svg { width: 18px; height: 18px; fill: var(--accent); }
+    .acc-chevron { width: 20px; height: 20px; fill: var(--text-muted); transition: transform 0.3s; }
+    .accordion.open .acc-chevron { transform: rotate(180deg); }
+    
+    .acc-content { max-height: 0; overflow: hidden; transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .acc-inner { padding: 0 1.25rem 1.25rem 4.5rem; color: var(--text-muted); font-size: 0.95rem; }
+    .acc-inner strong { color: var(--text); }
+    .acc-inner ul { margin-top: 0.75rem; padding-left: 1.25rem; }
+    .acc-inner li { margin-bottom: 0.4rem; }
 
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    /* BRIDGE GAME (Overhaul) */
+    .bridge-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; background: var(--surface); padding: 1rem; border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap; gap: 1rem;}
+    .stat-box { display: flex; flex-direction: column; }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;}
+    .stat-val { font-family: var(--mono); font-size: 1.25rem; font-weight: 700; color: var(--text); }
+    
+    .canvas-container { position: relative; width: 100%; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #0d1117; }
+    #bridgeCanvas { display: block; width: 100%; height: 420px; cursor: crosshair; }
+    
+    .material-picker { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+    .mat-btn { flex: 1; padding: 0.85rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; transition: 0.2s; }
+    .mat-btn.active { border-color: var(--accent); background: var(--accent-glow); }
+    .mat-btn span.name { font-weight: 700; font-size: 0.9rem; }
+    .mat-btn span.cost { font-family: var(--mono); font-size: 0.75rem; color: var(--text-muted); }
+    
+    /* MODALS */
+    dialog { margin: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; color: var(--text); max-width: 440px; width: 90%; }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(6px); }
+    .dialog-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; }
+    .dialog-header h3 { font-size: 1.25rem; font-weight: 700; }
+    .close-btn { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; line-height: 1; }
+    .close-btn:hover { color: var(--text); }
 
-    /* Shared Cards & Badges */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.25rem;
-      margin-bottom: 1rem;
-    }
-
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.85rem;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-
-    .section-head h2 {
-      font-size: 1.15rem;
-      font-weight: 700;
-    }
-
-    .muted { color: var(--text-muted); font-size: 0.88rem; }
-
-    .status-badge {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 0.22rem 0.55rem;
-      border-radius: 4px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .status-secure { color: var(--secure); background: var(--secure-bg); }
-    .status-attention { color: var(--attention); background: var(--attention-bg); }
-    .status-info { color: var(--info); background: var(--info-bg); }
-    .status-danger { color: var(--danger); background: var(--danger-bg); }
-
-    .btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.55rem 1rem;
-      border-radius: 7px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .btn:hover { background: var(--surface-3); border-color: var(--border-hover); }
-
-    .btn-primary {
-      background: #ffffff;
-      color: #080808;
-      border-color: #ffffff;
-    }
-
-    .btn-primary:hover { opacity: 0.9; background: #ffffff; }
-
-    .btn-secure {
-      background: var(--secure);
-      color: #041f15;
-      border-color: var(--secure);
-    }
-
-    .btn-secure:hover { opacity: 0.92; background: var(--secure); }
-
-    /* Tab 1: Link Inspector + Safe Checks */
-    .url-input-row {
-      display: flex;
-      gap: 0.5rem;
-      margin-top: 0.85rem;
-      flex-wrap: wrap;
-    }
-
-    .url-input {
-      flex: 1;
-      min-width: 220px;
-      background: #09090a;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 0.6rem 0.85rem;
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 0.84rem;
-    }
-
-    .url-input:focus { outline: none; border-color: var(--border-hover); }
-
-    .inspect-result {
-      display: none;
-      margin-top: 0.9rem;
-      padding: 0.9rem;
-      border-radius: 8px;
-      background: #09090a;
-      border: 1px solid var(--border);
-      font-size: 0.86rem;
-    }
-
-    .inspect-result.visible { display: block; }
-
-    .check-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.9rem 1.1rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 0.55rem;
-      gap: 1rem;
-    }
-
-    .check-row-left { display: flex; align-items: center; gap: 0.85rem; }
-
-    /* Tab 2: Spot the Fake Game */
-    .scenario-box {
-      background: #09090a;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.1rem;
-      margin: 1rem 0;
-    }
-
-    .scenario-meta {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--text-dim);
-      margin-bottom: 0.45rem;
-    }
-
-    .scenario-msg {
-      font-size: 0.95rem;
-      color: var(--text);
-      margin-bottom: 0.75rem;
-    }
-
-    .scenario-url {
-      font-family: var(--mono);
-      font-size: 0.85rem;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 0.55rem 0.75rem;
-      border-radius: 6px;
-      color: #e4e4e7;
-      word-break: break-all;
-    }
-
-    .choice-row {
-      display: flex;
-      gap: 0.65rem;
-      flex-wrap: wrap;
-    }
-
-    .feedback-banner {
-      display: none;
-      margin-top: 1rem;
-      padding: 0.9rem;
-      border-radius: 8px;
-      font-size: 0.88rem;
-    }
-
-    .feedback-banner.visible { display: block; }
-
-    /* Tab 3: Packet Bridge Game */
-    .bridge-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.75rem;
-    }
-
-    .bridge-stats {
-      display: flex;
-      gap: 1rem;
-      font-family: var(--mono);
-      font-size: 0.78rem;
-    }
-
-    .canvas-wrap {
-      position: relative;
-      width: 100%;
-      background: #070708;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      touch-action: none;
-    }
-
-    #bridgeCanvas {
-      display: block;
-      width: 100%;
-      height: 360px;
-      cursor: crosshair;
-    }
-
-    .bridge-controls {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      margin-top: 0.75rem;
-    }
-
-    .material-btn.selected {
-      border-color: #ffffff;
-      background: var(--surface-3);
-    }
-
-    /* Tab 4: Account Hygiene */
-    .passphrase-display {
-      font-family: var(--mono);
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--secure);
-      background: #09090a;
-      border: 1px solid var(--border);
-      padding: 0.75rem;
-      border-radius: 7px;
-      text-align: center;
-      margin: 0.75rem 0;
-    }
-
-    .hygiene-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      padding: 0.85rem;
-      background: #09090a;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 0.5rem;
-      cursor: pointer;
-    }
-
-    .hygiene-item input {
-      margin-top: 0.25rem;
-      accent-color: var(--secure);
-      width: 16px;
-      height: 16px;
-    }
-
-    /* Modals */
-    dialog {
-      margin: auto;
-      background: transparent;
-      border: none;
-      max-width: 440px;
-      width: calc(100% - 2rem);
-    }
-
-    dialog::backdrop {
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(5px);
-    }
-
-    .help-card {
-      background: var(--surface);
-      border: 1px solid var(--border-hover);
-      border-radius: 12px;
-      padding: 1.5rem;
-      color: var(--text);
-    }
-
-    .help-card h3 { margin-bottom: 0.5rem; }
-    .help-card p { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1rem; }
-
-    /* Support Modal (PayPal styling matching image) */
-    .support-card {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 1.5rem;
-      color: #111;
-      text-align: center;
-      position: relative;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-    }
-
-    .support-card-dots {
-      position: absolute;
-      top: 1rem;
-      left: 1rem;
-      display: flex;
-      gap: 6px;
-    }
-
-    .support-card-dots span {
-      width: 8px; height: 8px; border-radius: 50%; background: #d1d5db;
-    }
-
-    .support-close {
-      position: absolute;
-      top: 0.75rem;
-      right: 1rem;
-      background: none;
-      border: none;
-      font-size: 1.25rem;
-      color: #6b7280;
-      cursor: pointer;
-    }
-
-    .support-card h3 {
-      font-size: 0.85rem;
-      color: #6b7280;
-      font-weight: 500;
-      margin-top: 1rem;
-      margin-bottom: 0.25rem;
-    }
-
-    .support-card h2 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-bottom: 0.75rem;
-    }
-
-    .support-card p {
-      font-size: 0.85rem;
-      color: #4b5563;
-      margin-bottom: 1.5rem;
-      line-height: 1.4;
-    }
-
-    .donate-btn {
-      display: block;
-      width: 100%;
-      padding: 0.75rem;
-      border-radius: 24px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      text-decoration: none;
-      margin-bottom: 0.75rem;
-      border: none;
-      cursor: pointer;
-    }
-
+    /* Support Modal Exact Layout */
+    .donate-btn { display: block; width: 100%; padding: 0.85rem; border-radius: 999px; font-weight: 700; font-size: 0.95rem; text-decoration: none; margin-bottom: 0.75rem; border: none; cursor: pointer; text-align: center; }
     .btn-paypal { background: #ffc439; color: #003087; }
     .btn-venmo { background: #008cff; color: #ffffff; }
     .btn-card { background: #ffffff; color: #111; border: 1px solid #d1d5db; }
@@ -505,780 +190,567 @@
 </head>
 <body>
 
+  <!-- GLOBAL HEADER -->
   <header>
     <div class="header-inner">
-      <a href="#" class="brand">
+      <div class="brand" onclick="navigate('hub')">
         <div class="brand-badge">PC</div>
         <span class="brand-title">Privacy Checkup</span>
-      </a>
+      </div>
       <div class="header-actions">
-        <button class="pill-btn" id="helpBtn">Need Help?</button>
-        <button class="pill-btn" id="supportBtn"><span class="heart">♥</span> Support</button>
+        <button class="pill-btn" onclick="document.getElementById('helpModal').showModal()">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg> Help
+        </button>
+        <button class="pill-btn btn-support" onclick="document.getElementById('supportModal').showModal()">
+          <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg> Support
+        </button>
       </div>
     </div>
   </header>
 
+  <div class="back-nav" id="backNav" onclick="navigate('hub')">
+    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg> Back to Hub
+  </div>
+
   <main>
-    <nav class="nav-tabs" role="tablist">
-      <button class="tab-btn active" data-tab="tab-check">1. Link & Device Check</button>
-      <button class="tab-btn" data-tab="tab-fake">2. Spot the Fake</button>
-      <button class="tab-btn" data-tab="tab-bridge">3. Packet Bridge</button>
-      <button class="tab-btn" data-tab="tab-hygiene">4. Passwords & 2FA</button>
-    </nav>
-
-    <!-- TAB 1: Link Inspector & Safe Posture Checks -->
-    <section class="tab-panel active" id="tab-check">
-      <div class="card">
-        <div class="section-head">
-          <h2>Suspicious Link Inspector</h2>
-          <span class="status-badge status-info">100% LOCAL</span>
+    <!-- VIEW: HUB DASHBOARD -->
+    <section class="view-section active" id="view-hub">
+      <div class="hub-header">
+        <h1>Security Checkpoint</h1>
+        <p>Your local toolkit for testing links, checking device exposure, and building safe habits. Zero data leaves your device.</p>
+      </div>
+      
+      <div class="hub-grid">
+        <div class="hub-card" onclick="navigate('inspector')">
+          <div class="hub-icon">
+            <svg viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+          </div>
+          <h3>Link Inspector</h3>
+          <p>Expose hidden subdomains and homograph tricks before clicking a suspicious text or email link.</p>
         </div>
-        <p class="muted">Paste any link from a text, email, or DM before clicking it to uncover the real destination domain and hidden tricks.</p>
-        <div class="url-input-row">
-          <input type="text" class="url-input" id="urlInput" placeholder="Paste link here (e.g., https://paypaI-security-check.com/login)" />
+
+        <div class="hub-card" onclick="navigate('bridge')">
+          <div class="hub-icon">
+            <svg viewBox="0 0 24 24"><path d="M21 11.08V8.92c0-.51-.41-.92-.92-.92h-1.09c-.19-.66-.46-1.28-.8-1.85l.77-.77c.36-.36.36-.95 0-1.31l-1.53-1.53c-.36-.36-.95-.36-1.31 0l-.77.77c-.57-.34-1.19-.61-1.85-.8V1.92c0-.51-.41-.92-.92-.92h-2.16c-.51 0-.92.41-.92.92v1.09c-.66.19-1.28.46-1.85.8l-.77-.77c-.36-.36-.95-.36-1.31 0L4.25 4.54c-.36.36-.36.95 0 1.31l.77.77c-.34.57-.61 1.19-.8 1.85H3.13c-.51 0-.92.41-.92.92v2.16c0 .51.41.92.92.92h1.09c.19.66.46 1.28.8 1.85l-.77.77c-.36.36-.36.95 0 1.31l1.53 1.53c.36.36.95.36 1.31 0l.77-.77c.57.34 1.19.61 1.85.8v1.09c0 .51.41.92.92.92h2.16c.51 0 .92-.41.92-.92v-1.09c.66-.19 1.28-.46 1.85-.8l.77.77c.36.36.95.36 1.31 0l1.53-1.53c.36-.36.36-.95 0-1.31l-.77-.77c.34-.57.61-1.19.8-1.85h1.09c.51 0 .92-.41.92-.92zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"/></svg>
+          </div>
+          <h3>Packet Bridge</h3>
+          <p>Design a structural bridge to safely route a heavy payload over unencrypted hazards in this physics simulator.</p>
+        </div>
+
+        <div class="hub-card" onclick="navigate('fake')">
+          <div class="hub-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+          </div>
+          <h3>Spot the Fake</h3>
+          <p>Train your eye to spot subtle URL spoofs and fake security popups in a rapid-fire interactive quiz.</p>
+        </div>
+
+        <div class="hub-card" onclick="navigate('locks')">
+          <div class="hub-icon">
+            <svg viewBox="0 0 24 24"><path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4h2.35l2-2 2 2 2-2 2 2v-4h-8.35zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+          </div>
+          <h3>Account Locks</h3>
+          <p>Generate secure 3-word passphrases locally and learn the exact methods to lockdown high-value accounts.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: LINK INSPECTOR -->
+    <section class="view-section" id="view-inspector">
+      <div class="tool-header">
+        <h2>Link Inspector & Device Check</h2>
+        <p>Paste any URL before clicking it to reveal its true destination. Runs 100% locally.</p>
+      </div>
+      
+      <div class="card">
+        <div class="flex-row">
+          <input type="text" class="input-box" id="urlInput" placeholder="Paste link here (e.g., https://paypaI-security-update.com/login)" />
           <button class="btn btn-primary" onclick="inspectUrl()">Inspect Link</button>
-          <button class="btn" onclick="loadSampleScamUrl()">Try Example</button>
+          <button class="btn" onclick="document.getElementById('urlInput').value='http://usps.com-redelivery-notice.info/track'; inspectUrl();">Try Example</button>
         </div>
-        <div class="inspect-result" id="inspectResult"></div>
+        <div id="inspectResult" style="display:none; margin-top:1.5rem; padding:1.25rem; background:#000; border:1px solid var(--border); border-radius:8px;"></div>
       </div>
 
-      <div class="section-head" style="margin-top: 1.5rem;">
-        <h2>Safe Device Checkpoint</h2>
-        <button class="btn" onclick="runSafeChecks()">↻ Recheck</button>
-      </div>
-      <div id="safeChecksList"></div>
+      <h3 style="margin: 2rem 0 1rem;">Live Device Posture</h3>
+      <div id="devicePostureGrid" style="display: grid; gap: 1rem;"></div>
     </section>
 
-    <!-- TAB 2: Spot the Fake Interactive Trainer -->
-    <section class="tab-panel" id="tab-fake">
-      <div class="card">
-        <div class="section-head">
-          <h2>Spot the Fake vs. Real Link</h2>
-          <span class="status-badge status-secure" id="fakeStreakBadge">SCORE: 0 / 0</span>
-        </div>
-        <p class="muted">Can you tell a real alert from a scam? Inspect the sender and exact domain name before choosing.</p>
-
-        <div class="scenario-box">
-          <div class="scenario-meta" id="scenarioMeta">SCENARIO 1</div>
-          <div class="scenario-msg" id="scenarioMsg"></div>
-          <div class="scenario-url" id="scenarioUrl"></div>
-        </div>
-
-        <div class="choice-row">
-          <button class="btn btn-secure" onclick="answerScenario(true)">Looks Real (Safe)</button>
-          <button class="btn" style="border-color: var(--danger); color: #fca5a5;" onclick="answerScenario(false)">It's a Fake (Scam)</button>
-          <button class="btn" id="nextScenarioBtn" style="display:none; margin-left:auto;" onclick="nextScenario()">Next Round →</button>
-        </div>
-
-        <div class="feedback-banner" id="scenarioFeedback"></div>
+    <!-- VIEW: BRIDGE GAME -->
+    <section class="view-section" id="view-bridge">
+      <div class="tool-header">
+        <h2>Packet Bridge Simulator</h2>
+        <p>Select a material, click and drag between nodes to build a structural truss, and send the vehicle across.</p>
       </div>
-    </section>
 
-    <!-- TAB 3: Packet Bridge Physics Game -->
-    <section class="tab-panel" id="tab-bridge">
-      <div class="card">
-        <div class="section-head">
-          <h2>Packet Bridge — Web Traffic Defense</h2>
-          <span class="status-badge status-info" id="bridgeLevelBadge">LEVEL 1</span>
+      <div class="bridge-toolbar">
+        <div class="stat-box">
+          <span class="stat-label">Map / Level</span>
+          <span class="stat-val" id="bridgeLevelName">The Gap</span>
         </div>
-        <p class="muted" style="margin-bottom: 0.85rem;">Drag between anchor dots to build a security bridge over trackers and unencrypted gaps, then launch your data packet across.</p>
+        <div class="stat-box">
+          <span class="stat-label">Budget</span>
+          <span class="stat-val" id="bridgeBudget" style="color: var(--accent);">$450</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Status</span>
+          <span class="stat-val" id="bridgeStatus">BUILD MODE</span>
+        </div>
+        <div style="display:flex; gap: 0.5rem; margin-left: auto;">
+          <button class="btn" onclick="clearBridge()">Reset Bridge</button>
+          <button class="btn" onclick="cycleBridgeMap()">Next Map</button>
+        </div>
+      </div>
 
-        <div class="bridge-toolbar">
-          <div class="bridge-stats">
-            <span>BUDGET: <strong id="budgetText" style="color:var(--secure);">$600</strong></span>
-            <span>STATUS: <strong id="bridgeStatusText">BUILD MODE</strong></span>
-          </div>
-          <div style="display:flex; gap:0.45rem;">
-            <button class="btn" onclick="clearUserBeams()">Clear Beams</button>
-            <button class="btn" onclick="generateBridgeLevel()">New Map</button>
-          </div>
-        </div>
+      <div class="canvas-container">
+        <canvas id="bridgeCanvas" width="950" height="420"></canvas>
+      </div>
 
-        <div class="canvas-wrap">
-          <canvas id="bridgeCanvas" width="900" height="360"></canvas>
-        </div>
-
-        <div class="bridge-controls">
-          <button class="btn material-btn selected" id="matHttps" onclick="selectMaterial('https')">HTTPS Cable ($15/segment)</button>
-          <button class="btn material-btn" id="matFirewall" onclick="selectMaterial('firewall')">Firewall Truss ($28/segment — Extra Rigid)</button>
-          <button class="btn btn-primary" style="margin-left:auto;" id="launchTrafficBtn" onclick="toggleSimulation()">▶ Send Web Traffic</button>
-        </div>
+      <div class="material-picker">
+        <button class="mat-btn active" id="mat-road" onclick="setMaterial('road')">
+          <span class="name">Asphalt Road</span>
+          <span class="cost">$20/m • Medium Weight</span>
+        </button>
+        <button class="mat-btn" id="mat-wood" onclick="setMaterial('wood')">
+          <span class="name">Wood Truss</span>
+          <span class="cost">$10/m • Weak & Light</span>
+        </button>
+        <button class="mat-btn" id="mat-steel" onclick="setMaterial('steel')">
+          <span class="name">Steel Girder</span>
+          <span class="cost">$35/m • Strong & Heavy</span>
+        </button>
+        <button class="btn btn-accent" style="margin-left:auto;" id="simBtn" onclick="toggleSim()">▶ Launch Payload</button>
       </div>
     </section>
 
-    <!-- TAB 4: Passwords, Passkeys & 2FA -->
-    <section class="tab-panel" id="tab-hygiene">
-      <div class="card">
-        <div class="section-head">
-          <h2>3-Word Passphrase Generator</h2>
-          <span class="status-badge status-secure">NEVER SAVED</span>
+    <!-- VIEW: SPOT THE FAKE -->
+    <section class="view-section" id="view-fake">
+      <div class="tool-header">
+        <h2>Spot the Fake</h2>
+        <p>Review the scenario and look closely at the URL. Is it a real alert, or a phishing scam?</p>
+      </div>
+      
+      <div class="card" style="text-align: center; padding: 3rem 1.5rem;">
+        <span class="badge bg-info" id="fakeRoundLabel" style="margin-bottom: 1rem; display: inline-block;">SCENARIO 1</span>
+        <h3 id="fakeMsg" style="font-size: 1.25rem; font-weight: 500; margin-bottom: 1.5rem; max-width: 600px; margin-inline: auto;">...</h3>
+        <div id="fakeUrl" style="font-family: var(--mono); font-size: 1.1rem; background: #000; border: 1px solid var(--border); display: inline-block; padding: 0.75rem 1.5rem; border-radius: 8px; margin-bottom: 2rem; color: #fff; word-break: break-all;">...</div>
+        
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="guessFake(true)" style="min-width: 140px; justify-content: center;">Legitimate</button>
+          <button class="btn" onclick="guessFake(false)" style="border-color: var(--danger); color: #fca5a5; min-width: 140px; justify-content: center;">Scam / Fake</button>
         </div>
-        <p class="muted">Combine 3 random words plus a number. Longer passphrases beat short symbol-heavy passwords and are easier to remember.</p>
-        <div class="passphrase-display" id="passphraseOut">Loading...</div>
-        <div style="display:flex; gap:0.5rem;">
-          <button class="btn btn-primary" onclick="generatePassphrase()">Generate New</button>
-          <button class="btn" onclick="copyText(document.getElementById('passphraseOut').innerText, this)">Copy Example</button>
+
+        <div id="fakeResult" style="display:none; margin-top: 2rem; padding: 1rem; border-radius: 8px; font-weight: 600;"></div>
+        <button class="btn" id="fakeNextBtn" style="display:none; margin: 1rem auto 0;" onclick="nextFakeRound()">Next Scenario →</button>
+      </div>
+    </section>
+
+    <!-- VIEW: ACCOUNT LOCKS -->
+    <section class="view-section" id="view-locks">
+      <div class="tool-header">
+        <h2>Passphrases & Account Hygiene</h2>
+        <p>Ditch complex symbols. Learn how modern security actually works and generate strong passphrases locally.</p>
+      </div>
+
+      <div class="card" style="display: flex; flex-direction: column; align-items: center; text-align: center; padding: 2.5rem 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem;">Local Passphrase Generator</h3>
+        <p class="muted" style="margin-bottom: 1.5rem; max-width: 500px;">Generates a 3-word phrase offline using web cryptography. Never saved or transmitted.</p>
+        <div id="passphraseOut" style="font-family: var(--mono); font-size: 1.75rem; font-weight: 800; color: var(--accent); background: #000; border: 1px solid var(--accent-glow); padding: 1rem 2rem; border-radius: 12px; margin-bottom: 1.5rem; letter-spacing: 0.02em;">Loading...</div>
+        <div class="flex-row" style="justify-content: center;">
+          <button class="btn btn-primary" onclick="genPassphrase()">Generate New</button>
         </div>
       </div>
 
-      <div class="card">
-        <div class="section-head">
-          <h2>Essential Account Locks</h2>
-          <span class="status-badge status-info" id="hygieneCount">0 / 4 DONE</span>
-        </div>
-        <div id="hygieneList"></div>
-      </div>
+      <h3 style="margin: 2.5rem 0 1.25rem;">Core Security Principles</h3>
+      <div id="accordionContainer"></div>
     </section>
   </main>
 
-  <!-- Need Help Modal -->
+  <!-- MODALS -->
   <dialog id="helpModal">
-    <div class="help-card">
-      <h3>Need Help?</h3>
-      <p><strong>100% Private & Local:</strong> Everything on this page runs strictly inside your browser. Links you inspect, bridge levels you play, and passphrases you generate never leave your device.</p>
-      <p><strong>No Browser-Breaking Tweaks:</strong> Unlike aggressive privacy checklists that break websites, this tool focuses on safe everyday habits, link inspection, and phishing awareness.</p>
-      <button class="btn btn-primary" onclick="document.getElementById('helpModal').close()">Got It</button>
+    <div class="dialog-header">
+      <h3>About Privacy Checkup</h3>
+      <button class="close-btn" onclick="this.closest('dialog').close()">×</button>
     </div>
+    <p style="color: var(--text-muted); margin-bottom: 1rem;">This tool runs entirely within your browser. There is no backend server, no analytics, and no tracking. You can verify this by turning on Airplane Mode—everything will continue to work.</p>
+    <p style="color: var(--text-muted);">It avoids suggesting obscure browser flags that break website functionality, focusing instead on practical phishing defense and account hygiene.</p>
   </dialog>
 
-  <!-- Support Modal -->
   <dialog id="supportModal">
-    <div class="support-card">
-      <div class="support-card-dots"><span></span><span></span><span></span></div>
-      <button class="support-close" onclick="document.getElementById('supportModal').close()">×</button>
-      <h3>Donate to</h3>
-      <h2>Matt | CS Tech Solutions</h2>
-      <p>Empower progress by supporting our online community tool development.</p>
-      <a href="https://www.paypal.com/donate/?hosted_button_id=E5ZY9CWMAV9Z6" target="_blank" rel="noopener" class="donate-btn btn-paypal">
-        <em>PayPal</em> Donate
-      </a>
-      <a href="https://www.paypal.com/donate/?hosted_button_id=E5ZY9CWMAV9Z6" target="_blank" rel="noopener" class="donate-btn btn-venmo">
-        <em>venmo</em> Donate
-      </a>
-      <a href="https://www.paypal.com/donate/?hosted_button_id=E5ZY9CWMAV9Z6" target="_blank" rel="noopener" class="donate-btn btn-card">
-        Donate with Debit or Credit Card
-      </a>
+    <div class="dialog-header" style="margin-bottom: 0.5rem;">
+      <div style="display:flex; gap:6px; margin-top:4px;">
+        <span style="width:8px; height:8px; border-radius:50%; background:#d1d5db;"></span>
+        <span style="width:8px; height:8px; border-radius:50%; background:#d1d5db;"></span>
+        <span style="width:8px; height:8px; border-radius:50%; background:#d1d5db;"></span>
+      </div>
+      <button class="close-btn" onclick="this.closest('dialog').close()">×</button>
+    </div>
+    <div style="text-align: center; color: #111;">
+      <h3 style="font-size:0.85rem; color:#6b7280; font-weight:500; margin-bottom:0.25rem;">Donate to</h3>
+      <h2 style="font-size:1.25rem; font-weight:700; margin-bottom:0.75rem;">Matt | CS Tech Solutions</h2>
+      <p style="font-size:0.85rem; color:#4b5563; margin-bottom:1.5rem;">Empower progress by supporting our online community tool development.</p>
+      
+      <a href="https://www.paypal.com/donate/?hosted_button_id=E5ZY9CWMAV9Z6" target="_blank" class="donate-btn btn-paypal"><em>PayPal</em> Donate</a>
+      <a href="https://www.paypal.com/donate/?hosted_button_id=E5ZY9CWMAV9Z6" target="_blank" class="donate-btn btn-venmo"><em>venmo</em> Donate</a>
+      <a href="https://www.paypal.com/donate/?hosted_button_id=E5ZY9CWMAV9Z6" target="_blank" class="donate-btn btn-card">Donate with Debit or Credit Card</a>
     </div>
   </dialog>
 
   <script>
-    /* ================= TAB NAVIGATION ================= */
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
-        if (btn.dataset.tab === "tab-bridge") resizeBridgeCanvas();
-      });
-    });
-
-    document.getElementById("helpBtn").addEventListener("click", () => document.getElementById("helpModal").showModal());
-    document.getElementById("supportBtn").addEventListener("click", () => document.getElementById("supportModal").showModal());
-
-    function copyText(text, btn) {
-      navigator.clipboard.writeText(text).then(() => {
-        const orig = btn.innerText;
-        btn.innerText = "Copied!";
-        setTimeout(() => (btn.innerText = orig), 1400);
-      });
+    /* --- ROUTING --- */
+    function navigate(viewId) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + viewId).classList.add('active');
+      document.getElementById('backNav').style.display = viewId === 'hub' ? 'none' : 'flex';
+      window.scrollTo(0,0);
+      if(viewId === 'bridge') initBridge();
     }
 
-    /* ================= TAB 1: LINK INSPECTOR & SAFE CHECKS ================= */
-    function loadSampleScamUrl() {
-      document.getElementById("urlInput").value = "http://usps-package-redelivery.track-confirm-id88.com/pay?redirect=true";
-      inspectUrl();
-    }
-
+    /* --- TAB 1: INSPECTOR & DEVICE --- */
     function inspectUrl() {
-      const raw = document.getElementById("urlInput").value.trim();
-      const out = document.getElementById("inspectResult");
-      if (!raw) {
-        out.classList.remove("visible");
-        return;
-      }
-      let normalized = raw;
-      if (!/^https?:\/\//i.test(normalized)) normalized = "http://" + normalized;
-
+      const raw = document.getElementById('urlInput').value.trim();
+      const out = document.getElementById('inspectResult');
+      if(!raw) return;
+      let url = raw.startsWith('http') ? raw : 'http://' + raw;
       try {
-        const parsed = new URL(normalized);
+        const parsed = new URL(url);
         const host = parsed.hostname.toLowerCase();
-        const parts = host.split(".");
-        const rootDomain = parts.length >= 2 ? parts.slice(-2).join(".") : host;
-        const warnings = [];
-
-        if (parsed.protocol !== "https:") warnings.push("Not encrypted (uses HTTP instead of HTTPS).");
-        if (/[^\x00-\x7F]/.test(host) || host.startsWith("xn--")) warnings.push("Contains non-standard lookalike characters (homograph risk).");
-        if (parts.length > 3) warnings.push(`Deep subdomain trick: the real owner is "${rootDomain}", not the first word.`);
-        if (/(login|verify|secure|update|account|wallet|bank|pay|support)/i.test(host) && !["paypal.com", "google.com", "apple.com", "amazon.com", "microsoft.com"].includes(rootDomain)) {
-          warnings.push(`Uses trust words in the domain name, but the actual site is "${rootDomain}".`);
-        }
-        if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) warnings.push("Links directly to a raw IP address instead of a real company domain.");
-        if (parsed.username) warnings.push("Contains an '@' symbol trick to hide the real destination.");
-
-        const statusClass = warnings.length > 0 ? "status-attention" : "status-secure";
-        const statusLabel = warnings.length > 0 ? "ATTENTION" : "SECURE FORMAT";
-
+        const parts = host.split('.');
+        const root = parts.length > 1 ? parts.slice(-2).join('.') : host;
+        
+        let warnings = [];
+        if(parsed.protocol !== 'https:') warnings.push("Unencrypted HTTP connection.");
+        if(parts.length > 3) warnings.push(`Deep subdomain trick. True owner is "${root}".`);
+        if(/(login|verify|secure|update|bank)/.test(host) && !['paypal.com','google.com','apple.com'].includes(root)) warnings.push(`Trust-words used, but real site is "${root}".`);
+        if(/[^\x00-\x7F]/.test(host)) warnings.push("Lookalike (homograph) characters detected.");
+        
+        out.style.display = 'block';
         out.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-            <strong>Actual Destination Owner: <span style="color:#fff; font-family:var(--mono);">${rootDomain}</span></strong>
-            <span class="status-badge ${statusClass}">${statusLabel}</span>
+          <div style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+            <span style="color:var(--text-muted);">True Destination Domain:</span>
+            <span class="badge ${warnings.length ? 'bg-warn' : 'bg-secure'}">${warnings.length ? 'ATTENTION' : 'SECURE FORMAT'}</span>
           </div>
-          ${warnings.length > 0
-            ? `<ul style="padding-left:1.2rem; color:#fcd34d;">${warnings.map((w) => `<li>${w}</li>`).join("")}</ul>`
-            : `<p style="color:var(--secure);">No obvious URL tricks detected. Still verify you recognize "${rootDomain}" before entering any password.</p>`}
+          <div style="font-size:1.5rem; font-family:var(--mono); color:#fff; margin-bottom:1rem;">${root}</div>
+          ${warnings.length ? `<ul style="color:var(--warning); padding-left:1.5rem; margin-top:0.5rem;">${warnings.map(w=>`<li>${w}</li>`).join('')}</ul>` : `<p style="color:var(--accent);">No structural URL tricks detected. Still verify you know "${root}".</p>`}
         `;
-        out.classList.add("visible");
-      } catch (e) {
-        out.innerHTML = `<span class="status-badge status-danger">INVALID LINK</span> <span style="margin-left:0.5rem;">Could not read that as a valid web address.</span>`;
-        out.classList.add("visible");
+      } catch(e) {
+        out.style.display = 'block';
+        out.innerHTML = `<span class="badge bg-danger">INVALID</span> <span style="margin-left:1rem; color:var(--text-muted);">Not a readable web address.</span>`;
       }
     }
 
-    async function runSafeChecks() {
+    async function checkDevice() {
       const ua = navigator.userAgent;
-      const isInApp = /BytedanceWebview|musical_ly|TikTok|Instagram|FBAN|FBAV|Snapchat/i.test(ua);
-      const isHttps = location.protocol === "https:" || location.hostname === "localhost" || location.protocol === "file:";
-
-      let activePerms = [];
-      if (navigator.permissions && navigator.permissions.query) {
-        for (const p of ["geolocation", "camera", "microphone"]) {
-          try {
-            const res = await navigator.permissions.query({ name: p });
-            if (res.state === "granted") activePerms.push(p);
-          } catch (e) {}
-        }
-      }
-
-      const checks = [
-        {
-          title: "Encrypted Page Connection (HTTPS)",
-          status: isHttps ? "SECURE" : "ATTENTION",
-          detail: isHttps ? "Active — prevents Wi-Fi snooping." : "Unencrypted HTTP connection."
-        },
-        {
-          title: "Standalone Browser Environment",
-          status: isInApp ? "ATTENTION" : "SECURE",
-          detail: isInApp ? "Opened inside a social app's built-in browser. Open in Safari, Chrome, or Firefox for full protection." : "Running in a standard browser."
-        },
-        {
-          title: "Camera, Mic & Location Permissions",
-          status: activePerms.length > 0 ? "INFO" : "SECURE",
-          detail: activePerms.length > 0 ? `Currently allowed for this site: ${activePerms.join(", ")}.` : "Locked until you explicitly allow them."
-        },
-        {
-          title: "Software & OS Updates",
-          status: "INFO",
-          detail: "Keep automatic updates enabled in your phone or PC settings—this patches real security flaws without paid antivirus apps."
-        }
-      ];
-
-      document.getElementById("safeChecksList").innerHTML = checks.map((c) => `
-        <div class="check-row">
-          <div class="check-row-left">
-            <span class="status-badge status-${c.status.toLowerCase()}">${c.status}</span>
-            <div>
-              <div style="font-weight:600; font-size:0.93rem;">${c.title}</div>
-              <div class="muted" style="font-size:0.82rem;">${c.detail}</div>
-            </div>
+      const isInApp = /BytedanceWebview|TikTok|Instagram|FBAN|FBAV/i.test(ua);
+      const isHttps = location.protocol === 'https:' || location.hostname === 'localhost';
+      
+      const grid = document.getElementById('devicePostureGrid');
+      grid.innerHTML = `
+        <div class="card" style="margin:0; padding:1.25rem;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+            <strong style="font-size:1.05rem;">Connection Encryption</strong>
+            <span class="badge ${isHttps ? 'bg-secure' : 'bg-warn'}">${isHttps ? 'SECURE' : 'UNENCRYPTED'}</span>
           </div>
+          <p style="color:var(--text-muted); font-size:0.9rem;">${isHttps ? 'Traffic is encrypted via HTTPS.' : 'Unencrypted HTTP limits privacy.'}</p>
         </div>
-      `).join("");
+        <div class="card" style="margin:0; padding:1.25rem;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+            <strong style="font-size:1.05rem;">Browser Environment</strong>
+            <span class="badge ${isInApp ? 'bg-warn' : 'bg-info'}">${isInApp ? 'IN-APP WEBVIEW' : 'STANDALONE'}</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:0.9rem;">${isInApp ? 'You are inside a social app that can monitor taps. Open in Safari/Chrome.' : 'Standard browser sandbox.'}</p>
+        </div>
+      `;
     }
+    checkDevice();
 
-    /* ================= TAB 2: SPOT THE FAKE GAME ================= */
-    const SCENARIOS = [
-      {
-        meta: "TEXT MESSAGE • PACKAGE DELIVERY",
-        msg: "USPS: Your package could not be delivered due to an incomplete address. Confirm details within 12 hours:",
-        url: "https://usps.com-delivery-help.info/track",
-        isReal: false,
-        why: "Fake! Look at the end of the domain before the slash: '.info' is the real owner, not 'usps.com'."
-      },
-      {
-        meta: "SECURITY ALERT • GOOGLE ACCOUNT",
-        msg: "A new Windows device signed in to your Google Account. Review your recent security activity:",
-        url: "https://myaccount.google.com/notifications",
-        isReal: true,
-        why: "Real! 'myaccount.google.com' is an official subdomain of 'google.com' over HTTPS."
-      },
-      {
-        meta: "EMAIL • STREAMING BILLING",
-        msg: "Your Netflix payment was declined. Update your card today to avoid account suspension:",
-        url: "https://netfIix-billing-update.com/login",
-        isReal: false,
-        why: "Fake! Notice the capital 'I' pretending to be an 'l' in 'netfIix', plus the extra '-billing-update.com' domain."
-      },
-      {
-        meta: "BANK ALERT • FRAUD DEPARTMENT",
-        msg: "Chase Fraud Alert: Did you authorize $412.00 at Best Buy? Reply YES or NO, or verify online:",
-        url: "https://secure.chase.com/web/auth/dashboard",
-        isReal: true,
-        why: "Real! The root domain right before the first '/' is 'chase.com'."
-      },
-      {
-        meta: "POPUP • BROWSER WARNING",
-        msg: "CRITICAL ALERT: 4 Viruses detected on your device! Call Apple/Windows Support immediately or tap below:",
-        url: "http://system-cleaner-scan82.xyz/remove-virus",
-        isReal: false,
-        why: "Fake! Websites cannot scan your phone or computer for viruses. This is a classic scareware popup."
-      },
-      {
-        meta: "DIRECT MESSAGE • COLLAB OFFER",
-        msg: "Hey! Love your content, we want to send you a creator sponsorship kit. Log in with your TikTok here:",
-        url: "https://tiktok-creator-portal.verify-login.net",
-        isReal: false,
-        why: "Fake! The actual domain is 'verify-login.net'—scammers put 'tiktok-creator-portal' in front to fool you."
-      }
+    /* --- TAB 2: SPOT THE FAKE --- */
+    const fakes = [
+      { msg: "USPS: Package could not be delivered due to incomplete address. Confirm details:", url: "https://usps.com-delivery-help.info/track", real: false, expl: "The true domain ends right before the slash: '.info', not usps.com." },
+      { msg: "Google: A new Windows device signed in to your Account. Review activity:", url: "https://myaccount.google.com/notifications", real: true, expl: "'myaccount' is an official subdomain of 'google.com'." },
+      { msg: "Netflix: Payment declined. Update your card today to avoid suspension:", url: "https://netfIix-billing-update.com/login", real: false, expl: "Lookalike characters (capital I instead of l) and a hyphenated domain." }
     ];
+    let fakeIdx = 0;
+    function renderFake() {
+      document.getElementById('fakeRoundLabel').innerText = `SCENARIO ${fakeIdx+1}`;
+      document.getElementById('fakeMsg').innerText = fakes[fakeIdx].msg;
+      document.getElementById('fakeUrl').innerText = fakes[fakeIdx].url;
+      document.getElementById('fakeResult').style.display = 'none';
+      document.getElementById('fakeNextBtn').style.display = 'none';
+    }
+    function guessFake(isReal) {
+      const s = fakes[fakeIdx];
+      const correct = isReal === s.real;
+      const res = document.getElementById('fakeResult');
+      res.style.display = 'block';
+      res.style.background = correct ? 'var(--accent-glow)' : 'var(--danger-bg)';
+      res.style.color = correct ? 'var(--accent)' : 'var(--danger)';
+      res.innerHTML = `<strong>${correct ? 'Correct!' : 'Careful!'}</strong> ${s.expl}`;
+      document.getElementById('fakeNextBtn').style.display = 'block';
+    }
+    function nextFakeRound() { fakeIdx = (fakeIdx + 1) % fakes.length; renderFake(); }
+    renderFake();
 
-    let scenarioIdx = 0;
-    let fakeScore = 0;
-    let fakeAnswered = 0;
-    let roundLocked = false;
+    /* --- TAB 3: ACCOUNT LOCKS --- */
+    const words = ["Anchor", "Bicycle", "Cactus", "Canyon", "Comet", "Dolphin", "Ember", "Falcon", "Glacier", "Harbor", "Lantern", "Magnet", "Otter", "Planet", "Quartz", "Rocket", "Shadow", "Thunder", "Velvet"];
+    function genPassphrase() {
+      const arr = new Uint32Array(4); crypto.getRandomValues(arr);
+      document.getElementById('passphraseOut').innerText = `${words[arr[0]%words.length]}-${words[arr[1]%words.length]}-${words[arr[2]%words.length]}${(arr[3]%89)+10}`;
+    }
+    genPassphrase();
 
-    function renderScenario() {
-      roundLocked = false;
-      const s = SCENARIOS[scenarioIdx % SCENARIOS.length];
-      document.getElementById("scenarioMeta").innerText = `ROUND ${fakeAnswered + 1} • ${s.meta}`;
-      document.getElementById("scenarioMsg").innerText = s.msg;
-      document.getElementById("scenarioUrl").innerText = s.url;
-      document.getElementById("scenarioFeedback").classList.remove("visible");
-      document.getElementById("nextScenarioBtn").style.display = "none";
+    const accData = [
+      { title: "Why 3-Word Passphrases Beat Complex Passwords", icon: '<path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4h2.35l2-2 2 2 2-2 2 2v-4h-8.35zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>', content: "Computers crack passwords by guessing characters sequentially. A short password like <code>P@ssw0rd!</code> can be brute-forced rapidly, but a long phrase like <code>Coffee-Mountain-Speaker42</code> has too much length (entropy) to crack, while remaining easy for a human to memorize." },
+      { title: "Turn on Passkeys", icon: '<path d="M17 7h-4v2h4c1.65 0 3 1.35 3 3s-1.35 3-3 3h-4v2h4c2.76 0 5-2.24 5-5s-2.24-5-5-5zm-6 8H7c-1.65 0-3-1.35-3-3s1.35-3 3-3h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-2zm-3-4h8v2H8z"/>', content: "Passkeys replace typed passwords entirely. Instead of typing, you use your phone's Face ID, fingerprint, or PIN. Because there's no password to type, scammers cannot trick you into entering it on a fake website. Enable them wherever offered (Google, Apple, Amazon)." },
+      { title: "Protect Your Email Hub", icon: '<path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>', content: "Your primary email is the master key to your digital life. If a hacker accesses it, they can click 'Forgot Password' on your bank, social media, and shopping accounts. Secure your email with your strongest unique passphrase and an Authenticator app (2FA)." }
+    ];
+    document.getElementById('accordionContainer').innerHTML = accData.map((a,i) => `
+      <div class="accordion" id="acc-${i}">
+        <div class="acc-header" onclick="document.getElementById('acc-${i}').classList.toggle('open')">
+          <div class="acc-header-left">
+            <div class="acc-icon"><svg viewBox="0 0 24 24">${a.icon}</svg></div>
+            <span>${a.title}</span>
+          </div>
+          <svg class="acc-chevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+        </div>
+        <div class="acc-content">
+          <div class="acc-inner">${a.content}</div>
+        </div>
+      </div>
+    `).join('');
+
+
+    /* --- TAB 4: BRIDGE PHYSICS ENGINE --- */
+    const canvas = document.getElementById('bridgeCanvas');
+    const ctx = canvas.getContext('2d');
+    let nodes = [], beams = [], simRunning = false;
+    let selectedMat = 'road', budget = 450;
+    let dragStart = null, mousePos = {x:0, y:0};
+    
+    const materials = {
+      road:  { cost: 20, weight: 1.5, strength: 2.5, color: '#4b5563', line: 6 },
+      wood:  { cost: 10, weight: 0.5, strength: 1.0, color: '#b45309', line: 3 },
+      steel: { cost: 35, weight: 2.0, strength: 4.5, color: '#9ca3af', line: 4 }
+    };
+
+    // Physics constants
+    const gravity = 0.2;
+    const simSteps = 15;
+    
+    // Vehicle payload
+    let vehicle = null;
+    let bridgeFailed = false;
+    let winTimer = 0;
+
+    // Maps
+    const maps = [
+      { name: "The Gap", bgt: 450, draw: () => [ {x:0,y:200,w:250,h:220}, {x:700,y:200,w:250,h:220} ], anchors: [[240,200],[710,200],[240,280],[710,280]] },
+      { name: "Deep Canyon", bgt: 800, draw: () => [ {x:0,y:150,w:200,h:270}, {x:750,y:150,w:200,h:270}, {x:450,y:350,w:50,h:70} ], anchors: [[190,150],[760,150],[190,250],[760,250],[475,350]] }
+    ];
+    let currentMapIdx = 0;
+
+    function setMaterial(m) {
+      selectedMat = m;
+      document.querySelectorAll('.mat-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('mat-'+m).classList.add('active');
     }
 
-    function answerScenario(userSaysReal) {
-      if (roundLocked) return;
-      roundLocked = true;
-      const s = SCENARIOS[scenarioIdx % SCENARIOS.length];
-      const correct = userSaysReal === s.isReal;
-      fakeAnswered++;
-      if (correct) fakeScore++;
-
-      document.getElementById("fakeStreakBadge").innerText = `SCORE: ${fakeScore} / ${fakeAnswered}`;
-      const fb = document.getElementById("scenarioFeedback");
-      fb.style.background = correct ? "var(--secure-bg)" : "var(--danger-bg)";
-      fb.style.border = `1px solid ${correct ? "var(--secure)" : "var(--danger)"}`;
-      fb.innerHTML = `<strong>${correct ? "✓ Spot on!" : "✕ Watch out!"}</strong> ${s.why}`;
-      fb.classList.add("visible");
-      document.getElementById("nextScenarioBtn").style.display = "inline-block";
-    }
-
-    function nextScenario() {
-      scenarioIdx++;
-      renderScenario();
-    }
-
-    /* ================= TAB 3: PACKET BRIDGE PHYSICS GAME ================= */
-    const canvas = document.getElementById("bridgeCanvas");
-    const ctx = canvas.getContext("2d");
-    let levelNum = 1;
-    let budget = 600;
-    let maxBudget = 600;
-    let selectedMaterial = "https";
-    let simRunning = false;
-    let nodes = [];
-    let beams = [];
-    let savedBuildState = null;
-    let dragStartNode = null;
-    let mousePos = { x: 0, y: 0 };
-    let packet = null;
-    let gapZone = { x1: 240, x2: 660 };
-    let bridgeWon = false;
-
-    function resizeBridgeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      if (rect.width > 0) {
-        canvas.width = rect.width;
-        canvas.height = 360;
-      }
-    }
-
-    function selectMaterial(mat) {
-      selectedMaterial = mat;
-      document.getElementById("matHttps").classList.toggle("selected", mat === "https");
-      document.getElementById("matFirewall").classList.toggle("selected", mat === "firewall");
-    }
-
-    function generateBridgeLevel() {
-      simRunning = false;
-      bridgeWon = false;
-      document.getElementById("launchTrafficBtn").innerText = "▶ Send Web Traffic";
-      document.getElementById("bridgeStatusText").innerText = "BUILD MODE";
-      document.getElementById("bridgeLevelBadge").innerText = `LEVEL ${levelNum}`;
-
-      const w = canvas.width || 900;
-      const deckY = 230;
-      const gapWidth = Math.min(w * 0.56, 260 + levelNum * 38);
-      const startX = (w - gapWidth) / 2;
-      const endX = startX + gapWidth;
-      gapZone = { x1: startX, x2: endX };
-
-      maxBudget = Math.round(gapWidth * 1.45);
-      budget = maxBudget;
-      updateBudgetUI();
-
-      // Anchor nodes on left & right cliffs
-      nodes = [
-        { x: startX, y: deckY, oldX: startX, oldY: deckY, pinned: true },
-        { x: endX, y: deckY, oldX: endX, oldY: deckY, pinned: true },
-        { x: startX - 45, y: deckY - 65, oldX: startX - 45, oldY: deckY - 65, pinned: true },
-        { x: endX + 45, y: deckY - 65, oldX: endX + 45, oldY: deckY - 65, pinned: true }
-      ];
-
-      // Optional mid-cliff support on odd levels
-      if (levelNum % 2 === 0) {
-        const midX = (startX + endX) / 2;
-        nodes.push({ x: midX, y: deckY + 75, oldX: midX, oldY: deckY + 75, pinned: true });
-      }
-
+    function initBridge() {
+      const m = maps[currentMapIdx];
+      document.getElementById('bridgeLevelName').innerText = m.name;
+      budget = m.bgt;
+      updateBgtUI();
+      nodes = m.anchors.map(a => ({ x:a[0], y:a[1], oldX:a[0], oldY:a[1], fixed:true, mass:0 }));
       beams = [];
-      packet = { x: startX - 70, y: deckY - 12, vx: 2.1, active: false };
+      simRunning = false; bridgeFailed = false; vehicle = null; winTimer = 0;
+      document.getElementById('bridgeStatus').innerText = "BUILD MODE";
+      document.getElementById('simBtn').innerHTML = "▶ Launch Payload";
     }
+    
+    function cycleBridgeMap() { currentMapIdx = (currentMapIdx + 1) % maps.length; initBridge(); }
+    function clearBridge() { initBridge(); }
+    function updateBgtUI() { document.getElementById('bridgeBudget').innerText = `$${Math.max(0, budget)}`; }
 
-    function updateBudgetUI() {
-      document.getElementById("budgetText").innerText = `$${Math.max(0, Math.round(budget))}`;
-    }
-
-    function clearUserBeams() {
-      if (simRunning) toggleSimulation();
-      beams = [];
-      nodes = nodes.filter((n) => n.pinned);
-      budget = maxBudget;
-      updateBudgetUI();
-    }
-
-    function getCanvasCoords(e) {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: ((clientX - rect.left) / rect.width) * canvas.width,
-        y: ((clientY - rect.top) / rect.height) * canvas.height
-      };
-    }
-
-    function findNearestNode(pos, radius = 26) {
-      let best = null;
-      let bestDist = radius;
-      for (const n of nodes) {
-        const d = Math.hypot(n.x - pos.x, n.y - pos.y);
-        if (d < bestDist) {
-          best = n;
-          bestDist = d;
+    // Building Interaction
+    canvas.onpointerdown = e => {
+      if(simRunning) return;
+      const r = canvas.getBoundingClientRect();
+      const x = (e.clientX - r.left)*(canvas.width/r.width), y = (e.clientY - r.top)*(canvas.height/r.height);
+      mousePos = {x,y};
+      dragStart = nodes.find(n => Math.hypot(n.x-x, n.y-y) < 20);
+    };
+    canvas.onpointermove = e => {
+      if(!dragStart) return;
+      const r = canvas.getBoundingClientRect();
+      mousePos = { x: (e.clientX - r.left)*(canvas.width/r.width), y: (e.clientY - r.top)*(canvas.height/r.height) };
+    };
+    canvas.onpointerup = e => {
+      if(!dragStart || simRunning) { dragStart = null; return; }
+      const dist = Math.hypot(mousePos.x - dragStart.x, mousePos.y - dragStart.y);
+      if(dist < 20) { dragStart = null; return; }
+      
+      let endNode = nodes.find(n => Math.hypot(n.x-mousePos.x, n.y-mousePos.y) < 20);
+      let created = false;
+      if(!endNode) {
+        let clamped = Math.min(dist, 120); // Max beam length
+        let ang = Math.atan2(mousePos.y-dragStart.y, mousePos.x-dragStart.x);
+        endNode = { x: dragStart.x + Math.cos(ang)*clamped, y: dragStart.y + Math.sin(ang)*clamped, fixed: false };
+        endNode.oldX = endNode.x; endNode.oldY = endNode.y;
+        created = true;
+      }
+      
+      if(endNode !== dragStart) {
+        let len = Math.hypot(endNode.x-dragStart.x, endNode.y-dragStart.y);
+        let cost = Math.round((len/20) * (materials[selectedMat].cost/10));
+        if(budget >= cost) {
+          if(created) nodes.push(endNode);
+          beams.push({ n1:dragStart, n2:endNode, len, type:selectedMat, broken:false, stress:0 });
+          budget -= cost; updateBgtUI();
         }
       }
-      return best;
-    }
+      dragStart = null;
+    };
 
-    canvas.addEventListener("pointerdown", (e) => {
-      if (simRunning) return;
-      const pos = getCanvasCoords(e);
-      mousePos = pos;
-      dragStartNode = findNearestNode(pos, 28);
-    });
-
-    canvas.addEventListener("pointermove", (e) => {
-      mousePos = getCanvasCoords(e);
-    });
-
-    canvas.addEventListener("pointerup", (e) => {
-      if (simRunning || !dragStartNode) {
-        dragStartNode = null;
-        return;
-      }
-      const pos = mousePos;
-      const maxLen = 140;
-      const dist = Math.hypot(pos.x - dragStartNode.x, pos.y - dragStartNode.y);
-      if (dist < 22) {
-        dragStartNode = null;
-        return;
-      }
-
-      let endNode = findNearestNode(pos, 24);
-      let createdNewNode = false;
-
-      if (!endNode) {
-        const clampedDist = Math.min(dist, maxLen);
-        const angle = Math.atan2(pos.y - dragStartNode.y, pos.x - dragStartNode.x);
-        const nx = dragStartNode.x + Math.cos(angle) * clampedDist;
-        const ny = dragStartNode.y + Math.sin(angle) * clampedDist;
-        endNode = { x: nx, y: ny, oldX: nx, oldY: ny, pinned: false };
-        createdNewNode = true;
-      }
-
-      if (endNode === dragStartNode) {
-        dragStartNode = null;
-        return;
-      }
-
-      const segLen = Math.hypot(endNode.x - dragStartNode.x, endNode.y - dragStartNode.y);
-      const rate = selectedMaterial === "firewall" ? 0.24 : 0.13;
-      const cost = Math.round(segLen * rate);
-
-      if (budget >= cost) {
-        if (createdNewNode) nodes.push(endNode);
-        beams.push({
-          a: dragStartNode,
-          b: endNode,
-          len: segLen,
-          type: selectedMaterial,
-          stiffness: selectedMaterial === "firewall" ? 0.95 : 0.55,
-          stress: 0,
-          broken: false
-        });
-        budget -= cost;
-        updateBudgetUI();
-      }
-      dragStartNode = null;
-    });
-
-    function toggleSimulation() {
-      if (!simRunning) {
-        savedBuildState = {
-          nodes: nodes.map((n) => ({ ...n })),
-          beamIndices: beams.map((b) => ({
-            ai: nodes.indexOf(b.a),
-            bi: nodes.indexOf(b.b),
-            len: b.len,
-            type: b.type,
-            stiffness: b.stiffness
-          }))
-        };
-        simRunning = true;
-        bridgeWon = false;
-        packet = { x: gapZone.x1 - 70, y: 218, vx: 2.0, active: true };
-        document.getElementById("launchTrafficBtn").innerText = "■ Stop & Edit";
-        document.getElementById("bridgeStatusText").innerText = "TRANSMITTING...";
+    function toggleSim() {
+      simRunning = !simRunning;
+      if(simRunning) {
+        document.getElementById('bridgeStatus').innerText = "SIMULATING...";
+        document.getElementById('simBtn').innerHTML = "■ Stop & Edit";
+        // Reset node physics state
+        nodes.forEach(n => { n.oldX = n.x; n.oldY = n.y; n.mass = 1.0; });
+        
+        // Spawn Vehicle (A heavy point mass that traverses 'road' beams)
+        // Find starting road beam
+        let startRoad = beams.find(b => b.type === 'road' && (b.n1.fixed || b.n2.fixed) && Math.min(b.n1.x, b.n2.x) < 300);
+        if(startRoad) {
+          let leftNode = startRoad.n1.x < startRoad.n2.x ? startRoad.n1 : startRoad.n2;
+          vehicle = { active: true, progress: 0, currentBeam: startRoad, fromNode: leftNode, x: leftNode.x, y: leftNode.y-15, mass: 12.0 };
+        } else {
+          document.getElementById('bridgeStatus').innerText = "NO ROAD PATH!";
+          simRunning = false; document.getElementById('simBtn').innerHTML = "▶ Launch Payload";
+        }
       } else {
-        simRunning = false;
-        if (savedBuildState) {
-          nodes = savedBuildState.nodes.map((n) => ({ ...n }));
-          beams = savedBuildState.beamIndices.map((bi) => ({
-            a: nodes[bi.ai],
-            b: nodes[bi.bi],
-            len: bi.len,
-            type: bi.type,
-            stiffness: bi.stiffness,
-            stress: 0,
-            broken: false
-          }));
-        }
-        document.getElementById("launchTrafficBtn").innerText = "▶ Send Web Traffic";
-        document.getElementById("bridgeStatusText").innerText = "BUILD MODE";
+        initBridge(); // Reset for editing
       }
     }
 
-    function stepBridgePhysics() {
-      if (!simRunning) return;
+    function stepPhysics() {
+      if(!simRunning) return;
 
-      // Verlet integration for nodes
-      for (const n of nodes) {
-        if (n.pinned) continue;
-        const vx = (n.x - n.oldX) * 0.985;
-        const vy = (n.y - n.oldY) * 0.985;
-        n.oldX = n.x;
-        n.oldY = n.y;
-        n.x += vx;
-        n.y += vy + 0.22; // gravity
-      }
+      // Verlet Integrate Nodes
+      nodes.forEach(n => {
+        if(n.fixed) return;
+        let vx = (n.x - n.oldX) * 0.99;
+        let vy = (n.y - n.oldY) * 0.99;
+        n.oldX = n.x; n.oldY = n.y;
+        n.x += vx; n.y += vy + (gravity * n.mass);
+      });
 
-      // Packet load & movement
-      if (packet && packet.active) {
-        packet.x += packet.vx;
-        // Apply downward weight onto nearby beam nodes
-        for (const b of beams) {
-          if (b.broken) continue;
-          const minX = Math.min(b.a.x, b.b.x) - 10;
-          const maxX = Math.max(b.a.x, b.b.x) + 10;
-          if (packet.x >= minX && packet.x <= maxX) {
-            const t = (packet.x - b.a.x) / ((b.b.x - b.a.x) || 1);
-            const surfaceY = b.a.y + (b.b.y - b.a.y) * Math.max(0, Math.min(1, t));
-            if (Math.abs(packet.y + 10 - surfaceY) < 28) {
-              packet.y = surfaceY - 10;
-              if (!b.a.pinned) b.a.y += 0.55;
-              if (!b.b.pinned) b.b.y += 0.55;
+      // Vehicle Logic (Path traversal + Weight distribution)
+      if(vehicle && vehicle.active) {
+        let b = vehicle.currentBeam;
+        if(b.broken) { 
+          vehicle.active = false; bridgeFailed = true; 
+          document.getElementById('bridgeStatus').innerText = "BRIDGE COLLAPSED!";
+        } else {
+          let toNode = (vehicle.fromNode === b.n1) ? b.n2 : b.n1;
+          vehicle.progress += 2.5 / b.len; // Speed
+          
+          if(vehicle.progress >= 1.0) {
+            // Find next connected road
+            let nextBeam = beams.find(nb => nb !== b && !nb.broken && nb.type === 'road' && (nb.n1 === toNode || nb.n2 === toNode) && (nb.n1.x > toNode.x || nb.n2.x > toNode.x));
+            if(nextBeam) {
+              vehicle.currentBeam = nextBeam;
+              vehicle.fromNode = toNode;
+              vehicle.progress = 0;
+            } else if (toNode.fixed && toNode.x > 600) {
+              vehicle.active = false;
+              document.getElementById('bridgeStatus').innerText = "PAYLOAD DELIVERED!";
+              document.getElementById('bridgeStatus').style.color = "var(--accent)";
+            } else {
+              vehicle.active = false; bridgeFailed = true;
+              document.getElementById('bridgeStatus').innerText = "DEAD END!";
             }
+          } else {
+            // Distribute weight
+            vehicle.x = vehicle.fromNode.x + (toNode.x - vehicle.fromNode.x) * vehicle.progress;
+            vehicle.y = vehicle.fromNode.y + (toNode.y - vehicle.fromNode.y) * vehicle.progress - 10;
+            if(!vehicle.fromNode.fixed) vehicle.fromNode.y += (1-vehicle.progress) * vehicle.mass * gravity;
+            if(!toNode.fixed) toNode.y += vehicle.progress * vehicle.mass * gravity;
           }
         }
-        // Check if packet fell into gap
-        if (packet.x > gapZone.x1 + 8 && packet.x < gapZone.x2 - 8) {
-          const supported = beams.some((b) => !b.broken && packet.x >= Math.min(b.a.x, b.b.x) - 8 && packet.x <= Math.max(b.a.x, b.b.x) + 8 && Math.abs(packet.y - ((b.a.y + b.b.y) / 2)) < 45);
-          if (!supported) packet.y += 4.5;
-        }
-        if (packet.y > 325) {
-          packet.active = false;
-          document.getElementById("bridgeStatusText").innerText = "PACKET INTERCEPTED!";
-        }
-        if (packet.x >= gapZone.x2 + 55 && packet.y < 250 && !bridgeWon) {
-          bridgeWon = true;
-          document.getElementById("bridgeStatusText").innerText = "DELIVERED SAFELY! (+1 LEVEL)";
-          setTimeout(() => {
-            if (bridgeWon) {
-              levelNum++;
-              generateBridgeLevel();
-            }
-          }, 1400);
-        }
       }
 
-      // Satisfy beam distance constraints
-      for (let iter = 0; iter < 5; iter++) {
-        for (const b of beams) {
-          if (b.broken) continue;
-          const dx = b.b.x - b.a.x;
-          const dy = b.b.y - b.a.y;
-          const dist = Math.hypot(dx, dy) || 0.001;
-          const diff = (dist - b.len) / dist;
+      // Constraints Resolution (Multiple iterations for stiffness)
+      for(let i=0; i<simSteps; i++) {
+        beams.forEach(b => {
+          if(b.broken) return;
+          let dx = b.n2.x - b.n1.x, dy = b.n2.y - b.n1.y;
+          let dist = Math.hypot(dx, dy);
+          if(dist === 0) dist = 0.001;
+          let diff = (b.len - dist) / dist;
+          
+          let mat = materials[b.type];
           b.stress = Math.abs(diff);
+          
+          if(b.stress > mat.strength * 0.15) { b.broken = true; return; } // SNAP!
 
-          if (b.stress > (b.type === "firewall" ? 0.34 : 0.22)) {
-            b.broken = true;
-            continue;
-          }
-
-          const offsetX = dx * diff * 0.5 * b.stiffness;
-          const offsetY = dy * diff * 0.5 * b.stiffness;
-          if (!b.a.pinned) { b.a.x += offsetX; b.a.y += offsetY; }
-          if (!b.b.pinned) { b.b.x -= offsetX; b.b.y -= offsetY; }
-        }
+          let ox = dx * diff * 0.5; let oy = dy * diff * 0.5;
+          if(!b.n1.fixed) { b.n1.x -= ox; b.n1.y -= oy; }
+          if(!b.n2.fixed) { b.n2.x += ox; b.n2.y += oy; }
+        });
       }
     }
 
-    function drawBridge() {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
+    function draw() {
+      ctx.clearRect(0,0, canvas.width, canvas.height);
+      
+      // Blueprint grid
+      ctx.strokeStyle = "rgba(255,255,255,0.05)";
+      ctx.lineWidth = 1;
+      for(let x=0; x<canvas.width; x+=20) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke(); }
+      for(let y=0; y<canvas.height; y+=20) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke(); }
 
-      // Hazard Pit (Unencrypted Traffic Zone)
-      ctx.fillStyle = "rgba(239, 68, 68, 0.12)";
-      ctx.fillRect(gapZone.x1, 295, gapZone.x2 - gapZone.x1, h - 295);
-      ctx.fillStyle = "#ef4444";
-      ctx.font = "11px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("UNENCRYPTED TRACKER PIT", (gapZone.x1 + gapZone.x2) / 2, 332);
-
-      // Left & Right Cliffs (User Device -> Secure Server)
-      ctx.fillStyle = "#161619";
-      ctx.strokeStyle = "#2e2e34";
-      ctx.lineWidth = 1.5;
-      ctx.fillRect(0, 230, gapZone.x1, h - 230);
-      ctx.strokeRect(0, 230, gapZone.x1, h - 230);
-
-      ctx.fillRect(gapZone.x2, 230, w - gapZone.x2, h - 230);
-      ctx.strokeRect(gapZone.x2, 230, w - gapZone.x2, h - 230);
-
-      ctx.fillStyle = "#9ca3af";
-      ctx.font = "11px monospace";
-      ctx.fillText("YOUR DEVICE", gapZone.x1 / 2, 255);
-      ctx.fillStyle = "#10b981";
-      ctx.fillText("VERIFIED SERVER", gapZone.x2 + (w - gapZone.x2) / 2, 255);
+      // Terrain
+      ctx.fillStyle = "#1e1e24";
+      maps[currentMapIdx].draw().forEach(rect => ctx.fillRect(rect.x, rect.y, rect.w, rect.h));
 
       // Draw Beams
-      for (const b of beams) {
-        if (b.broken) continue;
-        ctx.beginPath();
-        ctx.moveTo(b.a.x, b.a.y);
-        ctx.lineTo(b.b.x, b.b.y);
-        ctx.lineWidth = b.type === "firewall" ? 5 : 3;
-        ctx.strokeStyle = b.stress > 0.14 ? "#f59e0b" : (b.type === "firewall" ? "#3b82f6" : "#10b981");
+      beams.forEach(b => {
+        if(b.broken) return;
+        ctx.beginPath(); ctx.moveTo(b.n1.x, b.n1.y); ctx.lineTo(b.n2.x, b.n2.y);
+        ctx.strokeStyle = b.stress > materials[b.type].strength * 0.1 ? '#ef4444' : materials[b.type].color;
+        ctx.lineWidth = materials[b.type].line;
         ctx.stroke();
-      }
+      });
 
-      // Draw Drag Preview
-      if (dragStartNode && !simRunning) {
-        ctx.beginPath();
-        ctx.moveTo(dragStartNode.x, dragStartNode.y);
-        ctx.lineTo(mousePos.x, mousePos.y);
-        ctx.setLineDash([5, 5]);
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.setLineDash([]);
+      // Draw Drag
+      if(dragStart && !simRunning) {
+        ctx.beginPath(); ctx.moveTo(dragStart.x, dragStart.y); ctx.lineTo(mousePos.x, mousePos.y);
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.setLineDash([5,5]); ctx.lineWidth = 2;
+        ctx.stroke(); ctx.setLineDash([]);
       }
 
       // Draw Nodes
-      for (const n of nodes) {
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.pinned ? 6 : 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = n.pinned ? "#ffffff" : "#9ca3af";
-        ctx.fill();
+      nodes.forEach(n => {
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.fixed ? 6 : 4, 0, Math.PI*2);
+        ctx.fillStyle = n.fixed ? '#fff' : '#fcd34d'; ctx.fill();
+      });
+
+      // Draw Vehicle
+      if(vehicle) {
+        ctx.fillStyle = '#10b981'; // Green truck payload
+        ctx.fillRect(vehicle.x - 15, vehicle.y - 12, 30, 16);
+        ctx.fillStyle = '#111'; // Wheels
+        ctx.beginPath(); ctx.arc(vehicle.x - 10, vehicle.y + 4, 5, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(vehicle.x + 10, vehicle.y + 4, 5, 0, Math.PI*2); ctx.fill();
+        if(bridgeFailed) vehicle.y += 5; // Fall if broken
       }
 
-      // Draw Data Packet
-      if (packet) {
-        ctx.beginPath();
-        ctx.arc(packet.x, packet.y, 9, 0, Math.PI * 2);
-        ctx.fillStyle = "#10b981";
-        ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-
-      stepBridgePhysics();
-      requestAnimationFrame(drawBridge);
+      stepPhysics();
+      requestAnimationFrame(draw);
     }
+    draw();
 
-    /* ================= TAB 4: PASSPHRASE & HYGIENE ================= */
-    const WORDS = [
-      "Anchor", "Bicycle", "Cactus", "Canyon", "Cedar", "Comet", "Copper", "Dolphin",
-      "Ember", "Falcon", "Glacier", "Granite", "Harbor", "Horizon", "Lantern", "Lemon",
-      "Magnet", "Maple", "Meadow", "Otter", "Pebble", "Penguin", "Planet", "Quartz",
-      "Redwood", "Rocket", "Shadow", "Sparrow", "Summit", "Thunder", "Toaster", "Velvet"
-    ];
-
-    function generatePassphrase() {
-      const arr = new Uint32Array(4);
-      crypto.getRandomValues(arr);
-      document.getElementById("passphraseOut").innerText =
-        `${WORDS[arr[0] % WORDS.length]}-${WORDS[arr[1] % WORDS.length]}-${WORDS[arr[2] % WORDS.length]}${(arr[3] % 89) + 10}`;
-    }
-
-    const HYGIENE_TASKS = [
-      { id: "email2fa", title: "Protect your primary email with 2FA or a Passkey", desc: "Your email resets every other account you own." },
-      { id: "unique", title: "Use unique 3-word passphrases on banking & shopping sites", desc: "Prevents one leaked password from unlocking other accounts." },
-      { id: "passkeys", title: "Turn on Passkeys where offered (Google, Apple, Amazon)", desc: "Uses Face ID / fingerprint instead of a phishable password." },
-      { id: "updates", title: "Keep automatic OS & browser updates turned on", desc: "Closes security holes without needing third-party cleaner apps." }
-    ];
-
-    function renderHygiene() {
-      const saved = JSON.parse(localStorage.getItem("pc_hygiene_v2") || "{}");
-      let done = 0;
-      document.getElementById("hygieneList").innerHTML = HYGIENE_TASKS.map((t) => {
-        const checked = !!saved[t.id];
-        if (checked) done++;
-        return `
-          <label class="hygiene-item">
-            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleHygiene('${t.id}', this.checked)" />
-            <div>
-              <div style="font-weight:600; font-size:0.9rem;">${t.title}</div>
-              <div class="muted" style="font-size:0.82rem;">${t.desc}</div>
-            </div>
-          </label>
-        `;
-      }).join("");
-      document.getElementById("hygieneCount").innerText = `${done} / ${HYGIENE_TASKS.length} DONE`;
-    }
-
-    function toggleHygiene(id, val) {
-      const saved = JSON.parse(localStorage.getItem("pc_hygiene_v2") || "{}");
-      saved[id] = val;
-      localStorage.setItem("pc_hygiene_v2", JSON.stringify(saved));
-      renderHygiene();
-    }
-
-    /* ================= INIT ================= */
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
-    }
-
-    runSafeChecks();
-    renderScenario();
-    generateBridgeLevel();
-    drawBridge();
-    generatePassphrase();
-    renderHygiene();
   </script>
 </body>
 </html>
